@@ -1,6 +1,6 @@
 # 票 173：洩漏偵測對 gradle/wrapper/gradle-wrapper.jar 的精確路徑豁免
 
-狀態：實作完成；本輪提交（2026-11-11）；未 push。
+狀態：已完成（2026-11-11）：提交 d653be2、已 push、CI 綠燈；下游 LifeApp 已同步並以真實 commit 驗證。
 
 ## 背景
 
@@ -56,8 +56,8 @@
 ## 證到哪一層
 
 - UNIT：本輪測試。
-- CLEAN：push 後 CI（未證明）。
-- REAL：同步後 LifeApp 的真實 commit（未證明）。
+- CLEAN：已證明 —— d653be2 push 後 CI 綠燈（Jeff 於 GitHub 網頁確認，2026-11-11）。
+- REAL：已證明 —— 下游 LifeApp 以 sync.py 同步本票後，提交含 `gradle/wrapper/gradle-wrapper.jar` 的里程碑 commit（LifeApp 932a3e1）成立；pre-commit 印出「[洩漏偵測] 依精確路徑豁免、未內容掃描的檔案(1):」與該路徑後放行。
 
 ## 不在本票
 
@@ -90,3 +90,10 @@
 ## 實作備註
 
 - 測試用的二進位樣本不是單純的 0～31 位元組：依 scanner 的 UTF-16 解碼流程推得（未單獨實測），那樣的樣本可能被解成可讀文字、使反對照假綠；因此樣本交錯插入 NUL，並在測試內斷言 decode_bytes 對樣本回「讀不到」。
+
+## 收尾（2026-11-11）
+
+- push：`e3b449b..d653be2`（fast-forward）；遠端 master＝d653be2。
+- 同步到下游 LifeApp：sync 乾跑先被前置守衛拒絕（下游 CLAUDE.md 的正典段落後於上游 e3b449b 的文件更新），依其指出的出口執行 `sync.py --regenerate-canon`（只換界線之間，界線外位元組前後相同）；之後 `sync.py --apply` 同步 5 個 copy 檔（`.claude/portable/install.py`、`.claude/portable/leak_scan.py`、`docs/machine-init.md`、`tests/test_install.py`、`tests/test_leak_scan.py`），發出 130 筆 provenance；18 個 ask 桶維持不帶。
+- R10：下游名冊未登記 `.claude/portable/` 底下的檔；同步後的下游 commit（LifeApp 932a3e1、827e0a8）都沒有 R10 訊息，本票的同步不需要名冊動作（實測）。
+- 〈裁決〉段列的後續項目（commit → push → 同步 LifeApp → 實測 R10 → 回 LifeApp 完成原 19 檔 commit）已全部完成；同步內容在下游由 LifeApp 827e0a8 提交。
