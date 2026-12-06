@@ -2588,3 +2588,203 @@ class TestTicket172BytecodeAndForcedList:
         hidden = [".dev/reports/t172-y.md", ".dev/pipeline.json", ".claude/patches/__pycache__/t172y.pyc"]
         out = _t172_installed_out(tmp_path, monkeypatch, capsys, "t172_none", hidden)
         assert _T172_FORCED_TITLE not in out, out
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# 票 174 —— installer 承接 synced-marketplaces-v2(AC-7、AC-8 installer 部分;規格唯一來源＝票 174 §3.4、§5)
+# ══════════════════════════════════════════════════════════════════════════
+#
+# 沿用票 171 夾具(`_t171_claude`、`_t171_upstream`、`_t156_clean_git_target`、`_t171_inv`、`_t171_by_path`),
+# 上游名冊以 `upstream_inventory` 注入、claude_root 為 tmp;不讀真實名冊或真實家目錄。
+# docstring 第一行「預期紅燈原因」代號(寫於任何 pytest 執行前):R-A = v2 契約名稱目前未知
+# (上游名冊整份過不了 `_extension_inventory_ok` ⇒ 現於 `_carry_contracts` 開頭 SystemExit)。
+
+_T174I_V2 = "synced-marketplaces-v2"
+_T174I_MARK = "LEAKMARK174"
+_T174I_MJ_REL = "plugins/<bucket>/.marketplaces.json"
+
+
+def _t174i_id(n):
+    return "marketplace_t174i%02d" % n
+
+
+def _t174i_pins(*ns):
+    return {"rows": [{"id_sha256": _t169_sha(_t174i_id(n).encode("utf-8")), "name": "t174i-market-%02d" % n,
+                      "display_name": "T174i Market %02d" % n, "scope": "default", "source": "claudeai"}
+                     for n in ns]}
+
+
+def _t174i_mj_bytes(ns, ids=None):
+    rows = []
+    for i, n in enumerate(ns):
+        rows.append({"name": "t174i-market-%02d" % n, "display_name": "T174i Market %02d" % n, "scope": "default",
+                     "source": {"source": "claudeai"}, "id": (ids or {}).get(i, _t174i_id(n)),
+                     "updated_at": "2026-12-04T00:00:00Z"})
+    return _t169_json.dumps({"etag": "t174ietag", "parserVersion": 1002, "rows": rows}).encode("utf-8")
+
+
+def _t174i_upstream(pins):
+    """上游名冊:票 171 的 sk／lcr 兩條 contract + 一條 v2 項目(version 2)。"""
+    up = _t171_upstream(contracts=("sk", "lcr"))
+    up["entries"].append({"path": _T174I_MJ_REL, "contract": {"name": _T174I_V2, "pins": pins},
+                          "note": u"t174 upstream note"})
+    return up
+
+
+def _t174i_candidate(mod, t, claude, up):
+    try:
+        return mod.inventory_candidate(str(t), claude_root=str(claude), upstream_head="1" * 40,
+                                       upstream_inventory=up)
+    except SystemExit as e:
+        pytest.fail("SystemExit: %s" % (e.code,))
+
+
+class TestTicket174CarriesMarketplacesV2:
+
+    def test_t174_ac7a_v2_carried(self, tmp_path):
+        """預期紅燈原因：R-A(上游名冊含未知名稱 ⇒ 現 SystemExit「上游 HEAD 名冊沒有通過」)。
+        AC-7(a):上游 v2 項目、本機檔 2 筆符合 ⇒ 承接成功;contract.name 相同、pins 結構與值相等。"""
+        claude = _t171_claude(tmp_path / "home", overrides={"mj": _t174i_mj_bytes((1, 2))})
+        t = _t156_clean_git_target(tmp_path)
+        mod = _load("install_t174_v2", "install.py")
+        up = _t174i_upstream(_t174i_pins(1, 2))
+        data, _h = _t174i_candidate(mod, t, claude, up)
+        inv = _t171_inv(data)
+        assert inv["version"] == 2, inv
+        e = _t171_by_path(inv)[_T174I_MJ_REL]
+        assert set(e) == {"path", "contract", "note"}, e
+        assert e["contract"]["name"] == _T174I_V2, e
+        assert e["contract"]["pins"] == up["entries"][-1]["contract"]["pins"], e
+
+    def test_t174_ac7b_not_observed_skipped(self, tmp_path):
+        """預期紅燈原因：R-A(上游名冊含未知名稱 ⇒ 現 SystemExit,不是略過)。
+        AC-7(b):本機沒有 `.marketplaces.json` ⇒ v2 項目略過、不中止;候選裡沒有該路徑。"""
+        claude = _t171_claude(tmp_path / "home", contracts=("sk", "lcr"))
+        t = _t156_clean_git_target(tmp_path)
+        mod = _load("install_t174_skip", "install.py")
+        data, _h = _t174i_candidate(mod, t, claude, _t174i_upstream(_t174i_pins(1, 2)))
+        assert _T174I_MJ_REL not in _t171_by_path(_t171_inv(data))
+
+    def test_t174_ac7c_mismatch_exits_zero_write(self, tmp_path):
+        """預期紅燈原因：R-A(現 SystemExit 訊息為「上游 HEAD 名冊沒有通過」,不是 v2 驗證失敗代碼)。
+        AC-7(c)+AC-8:本機檔 id 帶標記字且不在 pins ⇒ SystemExit 帶 contract_pin/rows[0].id、不含標記字;
+        target 零寫入。"""
+        claude = _t171_claude(tmp_path / "home",
+                              overrides={"mj": _t174i_mj_bytes((1,), ids={0: "marketplace_" + _T174I_MARK})})
+        t = _t156_clean_git_target(tmp_path)
+        before = _t156_snapshot(t)
+        mod = _load("install_t174_bad", "install.py")
+        with pytest.raises(SystemExit) as e:
+            mod.inventory_candidate(str(t), claude_root=str(claude), upstream_head="1" * 40,
+                                    upstream_inventory=_t174i_upstream(_t174i_pins(1)))
+        msg = str(e.value.code)
+        assert _T174I_MARK not in msg, msg
+        assert u"contract %s 驗證失敗" % _T174I_V2 in msg, msg
+        assert u"contract_pin/rows[0].id" in msg, msg
+        assert _t156_snapshot(t) == before, "v2 驗證失敗仍寫入了 target"
+
+
+# ── 票 174 §8：installer 承接 synced-last-round-v2（AC-13、AC-14）──
+#
+# 沿用票 171 夾具(`_t171_claude`、`_t171_upstream`、`_t156_clean_git_target`、`_t156_snapshot`、
+# `_t171_inv`、`_t171_by_path`),只呼叫不修改;claude_root 為 tmp,上游名冊以 upstream_inventory 注入。
+# 假 UUID 為自編的小寫 v4 形狀。每個 assert 訊息以 ACTUAL= 開頭帶出實際結果。
+
+_T174S8I_V2 = "synced-last-round-v2"
+_T174S8I_REL = "plugins/<bucket>/.last-complete-round"
+_T174S8I_MARK = "LEAKMARK174S8"
+_T174S8I_UUID = b"7c6b5a49-3827-4165-9a8b-7c6d5e4f3a2b"
+_T174S8I_SP = bytes([0x20])
+_T174S8I_GOOD = _T174S8I_UUID + _T174S8I_SP + b"zxcvbnmlk-poiuyt"
+
+
+def _t174s8i_upstream():
+    """上游名冊:票 171 的 sk contract + 一條 synced-last-round-v2 項目(pins {})。"""
+    up = _t171_upstream(contracts=("sk",))
+    up["entries"].append({"path": _T174S8I_REL, "contract": {"name": _T174S8I_V2, "pins": {}},
+                          "note": u"t174s8 upstream note"})
+    return up
+
+
+def _t174s8i_run(mod, t, claude):
+    """回 (候選 bytes, None);SystemExit ⇒ (None, 訊息)。"""
+    try:
+        data, _h = mod.inventory_candidate(str(t), claude_root=str(claude), upstream_head="1" * 40,
+                                           upstream_inventory=_t174s8i_upstream())
+    except SystemExit as e:
+        return None, str(e.code)
+    return data, None
+
+
+def _t174s8i_actual(msg):
+    return "ACTUAL=%s" % (msg if msg is not None else "NOT_RAISED")
+
+
+class TestTicket174S8CarriesLastRoundV2:
+
+    def test_t174s8_ac13a_v2_carried(self, tmp_path):
+        """AC-13(a):上游 v2 項目、本機檔符合 ⇒ 承接成功;contract.name 相同、pins 為 {}。"""
+        claude = _t171_claude(tmp_path / "home", contracts=("sk", "lcr"), overrides={"lcr": _T174S8I_GOOD})
+        t = _t156_clean_git_target(tmp_path)
+        mod = _load("install_t174s8_a", "install.py")
+        data, msg = _t174s8i_run(mod, t, claude)
+        assert msg is None, "ACTUAL=%s" % msg
+        e = _t171_by_path(_t171_inv(data)).get(_T174S8I_REL)
+        assert e is not None and set(e) == {"path", "contract", "note"}, "ACTUAL=%r" % (e,)
+        assert e["contract"]["name"] == _T174S8I_V2, "ACTUAL=%r" % (e["contract"]["name"],)
+        assert e["contract"]["pins"] == {}, "ACTUAL=%r" % (e["contract"]["pins"],)
+
+    def test_t174s8_ac13b_not_observed_skipped(self, tmp_path):
+        """AC-13(b):本機本輪沒觀測到該路徑 ⇒ v2 項目略過、不中止。"""
+        claude = _t171_claude(tmp_path / "home", contracts=("sk",))
+        t = _t156_clean_git_target(tmp_path)
+        mod = _load("install_t174s8_b", "install.py")
+        data, msg = _t174s8i_run(mod, t, claude)
+        assert msg is None, "ACTUAL=%s" % msg
+        paths = sorted(_t171_by_path(_t171_inv(data)))
+        assert _T174S8I_REL not in paths, "ACTUAL=%r" % (paths,)
+
+    def test_t174s8_ac13c_unresolvable_path_exits_zero_write(self, tmp_path, monkeypatch):
+        """AC-13(c):已觀測到但實際路徑解析不了 ⇒ SystemExit、下游零寫入。"""
+        claude = _t171_claude(tmp_path / "home", contracts=("sk", "lcr"), overrides={"lcr": _T174S8I_GOOD})
+        t = _t156_clean_git_target(tmp_path)
+        before = _t156_snapshot(t)
+        mod = _load("install_t174s8_c", "install.py")
+        orig = mod._source_redlight
+
+        def _t174s8i_patched_source():
+            rl = orig()
+            real = rl._synced_contract_real_path
+
+            def _only_v2_unresolvable(claude_root, logical):
+                if logical == _T174S8I_REL:
+                    return None
+                return real(claude_root, logical)
+            rl._synced_contract_real_path = _only_v2_unresolvable
+            return rl
+        monkeypatch.setattr(mod, "_source_redlight", _t174s8i_patched_source)
+        _data, msg = _t174s8i_run(mod, t, claude)
+        assert msg is not None and (u"contract %s 的實際路徑無法解析" % _T174S8I_V2) in msg, _t174s8i_actual(msg)
+        assert _t156_snapshot(t) == before, "ACTUAL=TARGET_CHANGED"
+
+    def test_t174s8_ac13d_invalid_v2_exits_zero_write(self, tmp_path):
+        """AC-13(d):已觀測到但不符 v2(尾段含空白)⇒ SystemExit 帶 contract_format/tail、下游零寫入。"""
+        bad = _T174S8I_UUID + _T174S8I_SP + b"abc" + _T174S8I_SP + b"def"
+        claude = _t171_claude(tmp_path / "home", contracts=("sk", "lcr"), overrides={"lcr": bad})
+        t = _t156_clean_git_target(tmp_path)
+        before = _t156_snapshot(t)
+        mod = _load("install_t174s8_d", "install.py")
+        _data, msg = _t174s8i_run(mod, t, claude)
+        ok = msg is not None and (u"contract %s 驗證失敗" % _T174S8I_V2) in msg and "contract_format/tail" in msg
+        assert ok, _t174s8i_actual(msg)
+        assert _t156_snapshot(t) == before, "ACTUAL=TARGET_CHANGED"
+
+    def test_t174s8_ac14_exit_message_carries_no_marker(self, tmp_path):
+        """AC-14:本機檔尾段帶標記字且不合法 ⇒ SystemExit 為 v2 驗證失敗,訊息不含標記字。"""
+        bad = _T174S8I_UUID + _T174S8I_SP + _T174S8I_MARK.encode("ascii") + _T174S8I_SP
+        claude = _t171_claude(tmp_path / "home", contracts=("sk", "lcr"), overrides={"lcr": bad})
+        t = _t156_clean_git_target(tmp_path)
+        mod = _load("install_t174s8_m", "install.py")
+        _data, msg = _t174s8i_run(mod, t, claude)
+        assert msg is not None and _T174S8I_MARK not in msg, _t174s8i_actual(msg)
+        assert (u"contract %s 驗證失敗" % _T174S8I_V2) in msg, _t174s8i_actual(msg)

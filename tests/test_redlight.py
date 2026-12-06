@@ -5075,3 +5075,489 @@ class TestT159FindImplementationSkipsArbitraryVenvs:
         monkeypatch.setattr(redlight, "ROOT", str(tmp_path))
         _t159_write(tmp_path, "tools/market.py")
         assert redlight.find_implementation("tests/test_market.py") == "tools/market.py"
+
+
+# ── 票 174：synced-marketplaces-v2（規格唯一來源＝票 174 §3.5、§5）──
+#
+# 新契約名稱 `synced-marketplaces-v2`;v1 的程式、封存表、測試一律不動(AC-6 由實作站跑
+# tests/test_synced_contract_149.py 全部通過來證,本段不寫)。
+# CC = `redlight.synced_contract_check`;IC = `redlight.extension_inventory_check`;
+# 名冊讀檔入口 = `redlight.extension_inventory_facts(root, policy_source="index")`
+# (tmp git repo,只 add 不 commit;內部 `_policy_facts` 以一般 `json.loads` 讀 index blob)。
+# 介面一律在測試函式內取得,取不到就 pytest.fail("介面缺失: …")。
+# 測試資料全部合成(自造 `marketplace_` id、自算 sha256);不讀任何真實 synced 檔、真實名冊或真實家目錄。
+# docstring 第一行的「預期紅燈原因」代號寫於任何 pytest 執行前:
+#   R-A = v2 契約名稱目前未知;R-B = v2 pins 形狀目前不被接受;R-C = v2 檔案檢查分支不存在;
+#   R-D = v2 讀檔上限 4096 尚未存在;R-P = 預期現在就通過。
+
+import hashlib as _t174_hashlib
+import subprocess as _t174_subprocess
+
+_T174_V2 = "synced-marketplaces-v2"
+_T174_V1 = "synced-marketplaces-v1"
+_T174_MJ_REL = "plugins/<bucket>/.marketplaces.json"
+_T174_MARK = "LEAKMARK174"
+_T174_CAP = 4096
+
+
+def _t174_api(name):
+    value = getattr(redlight, name, None)
+    if value is None:
+        pytest.fail("介面缺失: %s" % name)
+    return value
+
+
+def _t174_code(category, field):
+    return {"category": category, "field": field}
+
+
+def _t174_id(n):
+    return "marketplace_t174Synth%02d" % n
+
+
+def _t174_sha(text):
+    return _t174_hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _t174_pin(n, **over):
+    pin = {"id_sha256": _t174_sha(_t174_id(n)), "name": "t174-market-%02d" % n,
+           "display_name": "T174 Market %02d" % n, "scope": "default", "source": "claudeai"}
+    pin.update(over)
+    return pin
+
+
+def _t174_pins(*ns):
+    return {"rows": [_t174_pin(n) for n in ns]}
+
+
+def _t174_row(n, **over):
+    row = {"name": "t174-market-%02d" % n, "display_name": "T174 Market %02d" % n, "scope": "default",
+           "source": {"source": "claudeai"}, "id": _t174_id(n), "updated_at": "2026-12-04T10:00:00.123456Z"}
+    row.update(over)
+    return row
+
+
+def _t174_row_without(n, key, **over):
+    row = _t174_row(n, **over)
+    del row[key]
+    return row
+
+
+def _t174_bytes(rows, etag="t174etag", pv=1002, pad_to=None):
+    """`.marketplaces.json` 合成內容。rows 元素:dict ⇒ json.dumps;str ⇒ 原文嵌入(造重複鍵或非物件)。
+    pad_to ⇒ 在開頭 `{` 之後插入 JSON 空白,補到恰好該長度(不動任何欄位值)。"""
+    parts = [r if isinstance(r, str) else json.dumps(r, ensure_ascii=False) for r in rows]
+    text = '{"etag": %s, "rows": [%s], "parserVersion": %s}' % (
+        json.dumps(etag, ensure_ascii=False), ", ".join(parts), json.dumps(pv))
+    data = text.encode("utf-8")
+    if pad_to is not None:
+        assert len(data) <= pad_to, len(data)
+        data = b"{" + b" " * (pad_to - len(data)) + data[1:]
+        assert len(data) == pad_to, len(data)
+    return data
+
+
+def _t174_dup_row_text(n):
+    """第 n 筆 row 帶重複鍵 `scope`。"""
+    return json.dumps(_t174_row(n))[:-1] + ', "scope": "default"}'
+
+
+def _t174_dup_source_text(n):
+    """第 n 筆 row 的 `source` 物件帶重複鍵 `source`。"""
+    return json.dumps(_t174_row_without(n, "source"))[:-1] + ', "source": {"source": "claudeai", "source": "claudeai"}}'
+
+
+def _t174_cc(tmp_path, data, pins, name=_T174_V2):
+    fn = _t174_api("synced_contract_check")
+    p = tmp_path / "f174" / ".marketplaces.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+    return fn(name, str(p), pins)
+
+
+def _t174_entry(pins, name=_T174_V2, path=_T174_MJ_REL):
+    return {"path": path, "contract": {"name": name, "pins": pins}, "note": "t174"}
+
+
+def _t174_inv(*entries):
+    return {"schema": redlight.EXT_INVENTORY_SCHEMA, "version": redlight.EXT_INVENTORY_VERSION_CONTRACT,
+            "entries": list(entries)}
+
+
+def _t174_git(root, *args):
+    _t174_subprocess.run(["git"] + list(args), cwd=str(root), capture_output=True, check=True)
+
+
+def _t174_facts_from_text(tmp_path, text):
+    """名冊以原始 JSON 文字寫進 tmp repo 並 `git add`;經實際讀檔入口(index 來源)讀入。"""
+    root = tmp_path / "repo174"
+    p = root / ".agents" / "extension-inventory.json"
+    p.parent.mkdir(parents=True)
+    p.write_bytes(text.encode("utf-8"))
+    _t174_git(root, "init", "-q")
+    _t174_git(root, "add", ".agents/extension-inventory.json")
+    return _t174_api("extension_inventory_facts")(str(root), policy_source="index")
+
+
+def _t174_inv_text(pins_text):
+    return ('{"schema": "monkeyleash.extension-inventory", "version": 2, "entries": [{"path": "%s", '
+            '"contract": {"name": "%s", "pins": %s}, "note": "t174"}]}' % (_T174_MJ_REL, _T174_V2, pins_text))
+
+
+# ── AC-1:名冊 schema ─────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("case", ["one", "eight", "len128"])
+def test_t174_ac1_valid_pins_pass(case):
+    """預期紅燈原因：R-A(v2 名稱未知 ⇒ 現回 inventory_schema/contract.name)。
+    AC-1:合法 v2 pins(1 筆、8 筆;字串長 128 邊界)⇒ IC 回 None。"""
+    pins = {"one": _t174_pins(1), "eight": _t174_pins(*range(1, 9)),
+            "len128": {"rows": [_t174_pin(1, name="n" * 128, display_name="d" * 128)]}}[case]
+    res = _t174_api("extension_inventory_check")(_t174_inv(_t174_entry(pins)))
+    assert res is None, res
+
+
+_T174_BAD_PINS = {
+    "pins-not-dict": [],
+    "missing-rows": {},
+    "extra-top-key": {"rows": [_t174_pin(1)], "id_sha256": _t174_sha(_t174_id(1))},
+    "rows-not-list": {"rows": _t174_pin(1)},
+    "rows-empty": {"rows": []},
+    "rows-nine": _t174_pins(*range(1, 10)),
+    "row-not-dict": {"rows": ["t174"]},
+    "row-missing-key": {"rows": [dict((k, v) for k, v in _t174_pin(1).items() if k != "scope")]},
+    "row-extra-key": {"rows": [_t174_pin(1, id="x")]},
+    "sha-upper": {"rows": [_t174_pin(1, id_sha256=_t174_sha(_t174_id(1)).upper())]},
+    "sha-short": {"rows": [_t174_pin(1, id_sha256="a" * 63)]},
+    "sha-not-str": {"rows": [_t174_pin(1, id_sha256=1)]},
+    "sha-duplicate": {"rows": [_t174_pin(1), _t174_pin(2, id_sha256=_t174_sha(_t174_id(1)))]},
+    "str-empty": {"rows": [_t174_pin(1, name="")]},
+    "str-129": {"rows": [_t174_pin(1, display_name="d" * 129)]},
+    "str-non-ascii": {"rows": [_t174_pin(1, scope=u"défault")]},
+    "str-control": {"rows": [_t174_pin(1, source="claude\x01ai")]},
+    "str-del": {"rows": [_t174_pin(1, name="t174\x7f")]},
+    "str-not-str": {"rows": [_t174_pin(1, name=5)]},
+}
+
+
+@pytest.mark.parametrize("case", sorted(_T174_BAD_PINS))
+def test_t174_ac1_bad_pins_block(case):
+    """預期紅燈原因：R-A(v2 名稱未知 ⇒ 現回 contract.name,不是 contract.pins)。
+    AC-1:票面列的每一種壞 pins ⇒ inventory_schema/contract.pins。"""
+    res = _t174_api("extension_inventory_check")(_t174_inv(_t174_entry(_T174_BAD_PINS[case])))
+    assert res == _t174_code("inventory_schema", "contract.pins"), (case, res)
+
+
+def test_t174_ac1_dup_rows_key_last_wins_invalid(tmp_path):
+    """預期紅燈原因：R-A(v2 名稱未知 ⇒ 現回 schema_error contract.name)。
+    AC-1 現況特性例一:pins 前一個 "rows" 合法、後一個 "rows" 為空 ⇒ 後值覆蓋 ⇒ malformed / contract.pins。"""
+    text = _t174_inv_text('{"rows": %s, "rows": []}' % json.dumps([_t174_pin(1)]))
+    assert json.loads(text)["entries"][0]["contract"]["pins"] == {"rows": []}
+    facts = _t174_facts_from_text(tmp_path, text)
+    assert facts["state"] == "malformed", facts
+    assert facts["schema_error"] == _t174_code("inventory_schema", "contract.pins"), facts
+
+
+def test_t174_ac1_dup_sha_key_last_wins_valid(tmp_path):
+    """預期紅燈原因：R-A(v2 名稱未知 ⇒ 現為 malformed / contract.name)。
+    AC-1 現況特性例二:某筆前一個 "id_sha256" 不合法、後一個合法 ⇒ 後值覆蓋 ⇒ ok。"""
+    row_text = '{"id_sha256": "not-hex", ' + json.dumps(_t174_pin(1))[1:]
+    text = _t174_inv_text('{"rows": [%s]}' % row_text)
+    assert json.loads(text)["entries"][0]["contract"]["pins"] == _t174_pins(1)
+    facts = _t174_facts_from_text(tmp_path, text)
+    assert facts["state"] == "ok", facts
+    assert facts["schema_error"] is None, facts
+
+
+# ── AC-2:名冊層級 ───────────────────────────────────────────────────────────
+
+
+def test_t174_ac2_v2_on_other_path_blocks():
+    """預期紅燈原因：R-A(v2 名稱未知 ⇒ 現回 contract.name,不是 contract.path)。
+    AC-2:v2 掛到其他合法邏輯路徑 ⇒ inventory_schema/contract.path。"""
+    inv = _t174_inv(_t174_entry(_t174_pins(1), path="plugins/<bucket>/plugin.json"))
+    assert _t174_api("extension_inventory_check")(inv) == _t174_code("inventory_schema", "contract.path")
+
+
+def test_t174_ac2_same_path_v1_then_v2_blocks():
+    """預期紅燈原因：R-P(v1 在前;v2 那筆在名稱檢查前就被 path 唯一規則擋下)。
+    AC-2:同一路徑同時有 v1 與 v2 ⇒ inventory_schema/path。"""
+    inv = _t174_inv(_t174_entry({"id_sha256": _t174_sha(_t174_id(1))}, name=_T174_V1),
+                    _t174_entry(_t174_pins(1)))
+    assert _t174_api("extension_inventory_check")(inv) == _t174_code("inventory_schema", "path")
+
+
+def test_t174_ac2_same_path_v2_then_v1_blocks():
+    """預期紅燈原因：R-A(v2 在前 ⇒ 現先因名稱未知回 contract.name)。
+    AC-2:同一路徑同時有 v2 與 v1 ⇒ inventory_schema/path。"""
+    inv = _t174_inv(_t174_entry(_t174_pins(1)),
+                    _t174_entry({"id_sha256": _t174_sha(_t174_id(1))}, name=_T174_V1))
+    assert _t174_api("extension_inventory_check")(inv) == _t174_code("inventory_schema", "path")
+
+
+def test_t174_ac2_unknown_name_still_blocks():
+    """預期紅燈原因：R-P(未知契約名現在就擋)。
+    AC-2:未知契約名 ⇒ inventory_schema/contract.name。"""
+    inv = _t174_inv(_t174_entry(_t174_pins(1), name="synced-marketplaces-v9"))
+    assert _t174_api("extension_inventory_check")(inv) == _t174_code("inventory_schema", "contract.name")
+
+
+# ── AC-3:正對照(CC 入口)───────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("case", ["two-same-order", "two-reversed", "one", "eight", "exact-4096"])
+def test_t174_ac3_matching_file_passes(tmp_path, case):
+    """預期紅燈原因：R-A(CC 對未知名稱回 inventory_schema/contract.name)。
+    AC-3:檔案 rows 與 pins rows 一一對應(順序不限);1 筆、8 筆;檔案恰 4096 bytes ⇒ 放行。"""
+    if case == "two-same-order":
+        data, pins = _t174_bytes([_t174_row(1), _t174_row(2)]), _t174_pins(1, 2)
+    elif case == "two-reversed":
+        data, pins = _t174_bytes([_t174_row(2), _t174_row(1)]), _t174_pins(1, 2)
+    elif case == "one":
+        data, pins = _t174_bytes([_t174_row(1)]), _t174_pins(1)
+    elif case == "eight":
+        data, pins = _t174_bytes([_t174_row(n) for n in range(1, 9)]), _t174_pins(*range(1, 9))
+    else:
+        data, pins = _t174_bytes([_t174_row(1), _t174_row(2)], pad_to=_T174_CAP), _t174_pins(1, 2)
+        assert len(data) == 4096
+    assert _t174_cc(tmp_path, data, pins) is None
+
+
+# ── AC-4:反對照(§3.5 每一列;CC 入口)──────────────────────────────────────
+
+_T174_R12 = [_t174_row(1), _t174_row(2)]
+_T174_TABLE = [
+    ("size-4097", _t174_bytes(_T174_R12, pad_to=_T174_CAP + 1), "contract_read", "size_cap"),
+    ("json-parse", b'{"etag": "t174etag", "rows": [', "contract_json", "parse"),
+    ("top-keys", json.dumps({"etag": "t174etag", "rows": _T174_R12, "parserVersion": 1002, "x": 1}).encode("utf-8"),
+     "contract_keys", "$"),
+    ("parser-version", _t174_bytes(_T174_R12, pv=1003), "contract_value", "parserVersion"),
+    ("rows-not-list", json.dumps({"etag": "t174etag", "rows": {}, "parserVersion": 1002}).encode("utf-8"),
+     "contract_type", "rows"),
+    ("rows-one-more", _t174_bytes(_T174_R12 + [_t174_row(3)]), "contract_rows_count", "rows"),
+    ("rows-one-less", _t174_bytes([_t174_row(1)]), "contract_rows_count", "rows"),
+    ("row-not-object", _t174_bytes([_t174_row(1), "[]"]), "contract_type", "rows[1]"),
+    ("row-dup-key", _t174_bytes([_t174_row(1), _t174_dup_row_text(2)]), "contract_duplicate_key", "rows[1]"),
+    ("row-missing-key", _t174_bytes([_t174_row(1), _t174_row_without(2, "updated_at")]), "contract_keys", "rows[1]"),
+    ("row-extra-key", _t174_bytes([_t174_row(1), _t174_row(2, x=1)]), "contract_keys", "rows[1]"),
+    ("id-not-str", _t174_bytes([_t174_row(1), _t174_row(2, id=2)]), "contract_type", "rows[1].id"),
+    ("id-no-prefix", _t174_bytes([_t174_row(1), _t174_row(2, id="t174Synth02")]), "contract_format", "rows[1].id"),
+    ("id-not-in-pins", _t174_bytes([_t174_row(1), _t174_row(2, id=_t174_id(3))]), "contract_pin", "rows[1].id"),
+    ("id-duplicate", _t174_bytes([_t174_row(1), _t174_row(1)]), "contract_duplicate_id", "rows[1].id"),
+    ("name-not-str", _t174_bytes([_t174_row(1), _t174_row(2, name=2)]), "contract_type", "rows[1].name"),
+    ("display-not-str", _t174_bytes([_t174_row(1), _t174_row(2, display_name=None)]),
+     "contract_type", "rows[1].display_name"),
+    ("scope-not-str", _t174_bytes([_t174_row(1), _t174_row(2, scope=[])]), "contract_type", "rows[1].scope"),
+    ("row0-name-value", _t174_bytes([_t174_row(1, name="other"), _t174_row(2)]), "contract_value", "rows[0].name"),
+    ("name-value", _t174_bytes([_t174_row(1), _t174_row(2, name="other")]), "contract_value", "rows[1].name"),
+    ("display-value", _t174_bytes([_t174_row(1), _t174_row(2, display_name="Other")]),
+     "contract_value", "rows[1].display_name"),
+    ("scope-value", _t174_bytes([_t174_row(1), _t174_row(2, scope="user")]), "contract_value", "rows[1].scope"),
+    ("source-not-object", _t174_bytes([_t174_row(1), _t174_row(2, source="claudeai")]),
+     "contract_type", "rows[1].source"),
+    ("source-dup-key", _t174_bytes([_t174_row(1), _t174_dup_source_text(2)]),
+     "contract_duplicate_key", "rows[1].source"),
+    ("source-keys", _t174_bytes([_t174_row(1), _t174_row(2, source={"source": "claudeai", "x": 1})]),
+     "contract_keys", "rows[1].source"),
+    ("source-source-not-str", _t174_bytes([_t174_row(1), _t174_row(2, source={"source": 1})]),
+     "contract_type", "rows[1].source.source"),
+    ("source-source-value", _t174_bytes([_t174_row(1), _t174_row(2, source={"source": "other"})]),
+     "contract_value", "rows[1].source.source"),
+    ("updated-not-str", _t174_bytes([_t174_row(1), _t174_row(2, updated_at=1)]),
+     "contract_type", "rows[1].updated_at"),
+    ("updated-format", _t174_bytes([_t174_row(1), _t174_row(2, updated_at="2026-12-04")]),
+     "contract_format", "rows[1].updated_at"),
+    ("etag-type", _t174_bytes(_T174_R12, etag=5), "contract_type", "etag"),
+    ("etag-format", _t174_bytes(_T174_R12, etag="t174 etag"), "contract_format", "etag"),
+]
+
+
+@pytest.mark.parametrize("case,data,category,field", _T174_TABLE, ids=[c[0] for c in _T174_TABLE])
+def test_t174_ac4_table_rows_block(tmp_path, case, data, category, field):
+    """預期紅燈原因：R-A(CC 對未知名稱回 inventory_schema/contract.name)。
+    AC-4:§3.5 表每一列 ⇒ 逐字核對 category 與 field(pins 一律為第 1、2 筆)。"""
+    assert _t174_cc(tmp_path, data, _t174_pins(1, 2)) == _t174_code(category, field), case
+
+
+# ── AC-5:入口 ───────────────────────────────────────────────────────────────
+
+
+def test_t174_ac5_entry_positive(tmp_path):
+    """預期紅燈原因：R-A(CC 對未知名稱回 inventory_schema/contract.name)。
+    AC-5:經 synced_contract_check("synced-marketplaces-v2", 路徑, pins) 入口的正對照 ⇒ None。"""
+    assert _t174_cc(tmp_path, _t174_bytes(_T174_R12), _t174_pins(1, 2), name="synced-marketplaces-v2") is None
+
+
+def test_t174_ac5_entry_negative(tmp_path):
+    """預期紅燈原因：R-A(CC 對未知名稱回 contract.name,不是 contract_rows_count)。
+    AC-5:經同一入口的反對照(檔案多 1 筆)⇒ contract_rows_count/rows。"""
+    res = _t174_cc(tmp_path, _t174_bytes(_T174_R12 + [_t174_row(3)]), _t174_pins(1, 2),
+                   name="synced-marketplaces-v2")
+    assert res == _t174_code("contract_rows_count", "rows"), res
+
+
+# ── AC-8:不帶值(redlight 部分)───────────────────────────────────────────────
+
+
+_T174_LEAK = [
+    ("name", _t174_bytes([_t174_row(1, name=_T174_MARK + "-name")]), "contract_value", "rows[0].name"),
+    ("display_name", _t174_bytes([_t174_row(1, display_name=_T174_MARK + " Display")]),
+     "contract_value", "rows[0].display_name"),
+    ("id", _t174_bytes([_t174_row(1, id="marketplace_" + _T174_MARK)]), "contract_pin", "rows[0].id"),
+    ("etag", _t174_bytes([_t174_row(1)], etag=_T174_MARK + " etag"), "contract_format", "etag"),
+]
+
+
+@pytest.mark.parametrize("case,data,category,field", _T174_LEAK, ids=[c[0] for c in _T174_LEAK])
+def test_t174_ac8_codes_carry_no_values(tmp_path, case, data, category, field):
+    """預期紅燈原因：R-A(CC 對未知名稱回 inventory_schema/contract.name,不是預期代碼)。
+    AC-8:帶標記字的反例 ⇒ 結果恰兩鍵 category／field,值不含標記字,且為預期代碼。"""
+    res = _t174_cc(tmp_path, data, _t174_pins(1))
+    assert isinstance(res, dict) and set(res) == {"category", "field"}, res
+    assert all(_T174_MARK not in str(v) for v in res.values()), res
+    assert res == _t174_code(category, field), (case, res)
+
+
+# ── 票 174 §8：synced-last-round-v2（規格唯一來源＝票 174 §8.4、§8.6）──
+#
+# 新契約名稱一律以字串傳入,不在模組層級引用尚不存在的屬性(實作前也能收集)。
+# 只用 tmp_path 底下的假檔;假 UUID 為自編的小寫 v4 形狀,不取自任何真實檔案。
+# 每個 assert 訊息以 ACTUAL= 開頭帶出實際結果。
+
+_T174S8_V2 = "synced-last-round-v2"
+_T174S8_V1 = "synced-last-round-v1"
+_T174S8_REL = "plugins/<bucket>/.last-complete-round"
+_T174S8_MARK = "LEAKMARK174S8"
+_T174S8_UUID = b"0f1e2d3c-4b5a-4987-a6b5-c4d3e2f1a0b9"
+_T174S8_TAIL16 = b"qwertyuio-asdfgh"
+_T174S8_SP = bytes([0x20])
+
+
+def _t174s8_code(category, field):
+    return {"category": category, "field": field}
+
+
+def _t174s8_cc(tmp_path, data, name=_T174S8_V2, pins=None):
+    """經 synced_contract_check 入口檢查 tmp 假檔;data 為 None ⇒ 檔案不存在。"""
+    p = tmp_path / "f174s8" / ".last-complete-round"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if data is not None:
+        p.write_bytes(data)
+    return redlight.synced_contract_check(name, str(p), {} if pins is None else pins)
+
+
+def _t174s8_entry(name=_T174S8_V2, pins=None, path=_T174S8_REL):
+    return {"path": path, "contract": {"name": name, "pins": {} if pins is None else pins}, "note": "t174s8"}
+
+
+def _t174s8_ic(*entries):
+    inv = {"schema": redlight.EXT_INVENTORY_SCHEMA, "version": redlight.EXT_INVENTORY_VERSION_CONTRACT,
+           "entries": list(entries)}
+    return redlight.extension_inventory_check(inv)
+
+
+# ── AC-9:名冊 schema 與層級 ─────────────────────────────────────────────────
+
+
+def test_t174s8_ac9_v2_empty_pins_pass():
+    """AC-9:v2 pins 為 {} ⇒ 名冊通過。"""
+    res = _t174s8_ic(_t174s8_entry())
+    assert res is None, "ACTUAL=%r" % (res,)
+
+
+@pytest.mark.parametrize("case", ["non-empty-object", "non-object"])
+def test_t174s8_ac9_bad_pins_block(case):
+    """AC-9:v2 pins 非空物件、非物件 ⇒ inventory_schema/contract.pins。"""
+    pins = {"non-empty-object": {"x": 1}, "non-object": []}[case]
+    res = _t174s8_ic(_t174s8_entry(pins=pins))
+    assert res == _t174s8_code("inventory_schema", "contract.pins"), "ACTUAL=%r" % (res,)
+
+
+def test_t174s8_ac9_v2_on_other_path_blocks():
+    """AC-9:v2 掛到其他合法邏輯路徑 ⇒ inventory_schema/contract.path。"""
+    res = _t174s8_ic(_t174s8_entry(path="plugins/<bucket>/plugin.json"))
+    assert res == _t174s8_code("inventory_schema", "contract.path"), "ACTUAL=%r" % (res,)
+
+
+@pytest.mark.parametrize("order", ["v1-then-v2", "v2-then-v1"])
+def test_t174s8_ac9_same_path_v1_and_v2_blocks(order):
+    """AC-9:同一名冊同一路徑同時登記 v1 與 v2 ⇒ inventory_schema/path。"""
+    v1, v2 = _t174s8_entry(name=_T174S8_V1), _t174s8_entry()
+    res = _t174s8_ic(*((v1, v2) if order == "v1-then-v2" else (v2, v1)))
+    assert res == _t174s8_code("inventory_schema", "path"), "ACTUAL=%r" % (res,)
+
+
+def test_t174s8_ac9_unknown_name_still_blocks():
+    """AC-9:未知契約名仍擋 ⇒ inventory_schema/contract.name。"""
+    res = _t174s8_ic(_t174s8_entry(name="synced-last-round-v9"))
+    assert res == _t174s8_code("inventory_schema", "contract.name"), "ACTUAL=%r" % (res,)
+
+
+# ── AC-10:正對照(synced_contract_check 入口)──────────────────────────────
+
+_T174S8_POS = {
+    "exact-37": _T174S8_UUID + _T174S8_SP,
+    "tail-16": _T174S8_UUID + _T174S8_SP + _T174S8_TAIL16,
+    "comma-list": _T174S8_UUID + _T174S8_SP + b"alpha,beta.gamma-1,_x",
+    "exact-1024": _T174S8_UUID + _T174S8_SP + b"a" * (1024 - 37),
+}
+
+
+@pytest.mark.parametrize("case", sorted(_T174S8_POS))
+def test_t174s8_ac10_v2_positive(tmp_path, case):
+    """AC-10:恰 37 bytes、16 字尾段、逗號清單尾段、恰 1024 bytes ⇒ 放行。"""
+    res = _t174s8_cc(tmp_path, _T174S8_POS[case])
+    assert res is None, "ACTUAL=%r" % (res,)
+
+
+# ── AC-11:反對照(§8.4 每一列;synced_contract_check 入口)──────────────────
+
+_T174S8_NEG = [
+    ("size-1025", _T174S8_UUID + _T174S8_SP + b"a" * (1025 - 37), "contract_read", "size_cap"),
+    ("missing", None, "contract_read", "missing"),
+    ("size-36", _T174S8_UUID, "contract_format", "size"),
+    ("head-non-ascii", bytes([0xC3, 0xA9]) + _T174S8_UUID[2:] + _T174S8_SP, "contract_encoding", "ascii"),
+    ("trailer", _T174S8_UUID + b"x" + _T174S8_TAIL16, "contract_format", "trailer"),
+    ("uuid-shape", b"0f1e2d3c_4b5a-4987-a6b5-c4d3e2f1a0b9" + _T174S8_SP, "contract_format", "uuid"),
+    ("uuid-case", _T174S8_UUID.upper() + _T174S8_SP, "contract_format", "uuid_case"),
+    ("uuid-version", b"0f1e2d3c-4b5a-1987-a6b5-c4d3e2f1a0b9" + _T174S8_SP, "contract_format", "uuid_version"),
+    ("uuid-variant", b"0f1e2d3c-4b5a-4987-c6b5-c4d3e2f1a0b9" + _T174S8_SP, "contract_format", "uuid_variant"),
+    ("tail-space", _T174S8_UUID + _T174S8_SP + b"abc" + _T174S8_SP + b"def", "contract_format", "tail"),
+    ("tail-newline", _T174S8_UUID + _T174S8_SP + _T174S8_TAIL16 + bytes([0x0A]), "contract_format", "tail"),
+    ("tail-non-ascii", _T174S8_UUID + _T174S8_SP + b"abc" + bytes([0xC3, 0xA9]), "contract_format", "tail"),
+]
+
+
+@pytest.mark.parametrize("case,data,category,field", _T174S8_NEG, ids=[c[0] for c in _T174S8_NEG])
+def test_t174s8_ac11_v2_negative(tmp_path, case, data, category, field):
+    """AC-11:§8.4 每一列與讀檔兩例 ⇒ 逐字核對 category 與 field。"""
+    res = _t174s8_cc(tmp_path, data)
+    assert res == _t174s8_code(category, field), "ACTUAL=%r" % (res,)
+
+
+# ── AC-12:v1 不變 ───────────────────────────────────────────────────────────
+
+
+def test_t174s8_ac12_v1_unchanged_53_bytes_size_cap(tmp_path):
+    """AC-12:同一份 53 bytes 假檔經 synced-last-round-v1 ⇒ 仍為 contract_read/size_cap。"""
+    data = _T174S8_UUID + _T174S8_SP + _T174S8_TAIL16
+    assert len(data) == 53, "ACTUAL=%r" % (len(data),)
+    res = _t174s8_cc(tmp_path, data, name=_T174S8_V1)
+    assert res == _t174s8_code("contract_read", "size_cap"), "ACTUAL=%r" % (res,)
+
+
+# ── AC-14:不帶值(redlight 部分)─────────────────────────────────────────────
+
+_T174S8_LEAK = [
+    ("uuid-position", _T174S8_MARK.encode("ascii") + _T174S8_UUID[13:] + _T174S8_SP, "contract_format", "uuid"),
+    ("tail", _T174S8_UUID + _T174S8_SP + _T174S8_MARK.encode("ascii") + _T174S8_SP, "contract_format", "tail"),
+]
+
+
+@pytest.mark.parametrize("case,data,category,field", _T174S8_LEAK, ids=[c[0] for c in _T174S8_LEAK])
+def test_t174s8_ac14_codes_carry_no_marker(tmp_path, case, data, category, field):
+    """AC-14:標記字放在 UUID 位置或尾段 ⇒ 回傳恰兩鍵、不含標記字,且為預期代碼。"""
+    res = _t174s8_cc(tmp_path, data)
+    assert isinstance(res, dict) and set(res) == {"category", "field"}, "ACTUAL=%r" % (res,)
+    assert all(_T174S8_MARK not in str(v) for v in res.values()), "ACTUAL=%r" % (res,)
+    assert res == _t174s8_code(category, field), "ACTUAL=%r" % (res,)

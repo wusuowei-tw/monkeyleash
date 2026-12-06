@@ -1111,6 +1111,16 @@ EXT_CONTRACT_PATHS = {EXT_CONTRACT_MJ: "plugins/%s/.marketplaces.json" % EXT_BUC
                       EXT_CONTRACT_LCR: "plugins/%s/.last-complete-round" % EXT_BUCKET_TOKEN,
                       EXT_CONTRACT_SK: "skills/%s/.last-complete-round" % EXT_BUCKET_TOKEN}
 _EXT_CONTRACT_CAPS = {EXT_CONTRACT_MJ: 1024, EXT_CONTRACT_LCR: 37, EXT_CONTRACT_SK: 1024}
+# 票 174:`.marketplaces.json` 的第 2 版契約(名冊可登記多個已核准市集)。路徑與 v1 相同;
+# 同一路徑在名冊只能一筆,所以一份名冊對這個檔只會用 v1 或 v2 其一。v1 的名稱、路徑、上限、規則一律不動。
+EXT_CONTRACT_MJ2 = "synced-marketplaces-v2"
+EXT_CONTRACT_PATHS[EXT_CONTRACT_MJ2] = "plugins/%s/.marketplaces.json" % EXT_BUCKET_TOKEN
+_EXT_CONTRACT_CAPS[EXT_CONTRACT_MJ2] = 4096
+# 票 174 §8:plugins 根 `.last-complete-round` 的第 2 版契約(UUID 後可接尾段)。路徑與 v1 相同;
+# pins 恰為 {};上限 1024;內容規則直接沿用 `_check_skills_last_round`。v1 的名稱、路徑、上限、規則一律不動。
+EXT_CONTRACT_LCR2 = "synced-last-round-v2"
+EXT_CONTRACT_PATHS[EXT_CONTRACT_LCR2] = "plugins/%s/.last-complete-round" % EXT_BUCKET_TOKEN
+_EXT_CONTRACT_CAPS[EXT_CONTRACT_LCR2] = 1024
 _EXT_CONTRACT_ENTRY_KEYS = frozenset(("path", "contract", "note"))
 _REPARSE_POINT = 0x400
 # 平台替換點(T149-6 A6):production 取實際平台、模組載入時決定一次;只有測試替換。
@@ -1400,6 +1410,36 @@ def _contract_code(category, field):
     return {"category": category, "field": field}
 
 
+# 票 174 §3.2:v2 pins 每一筆恰好這 5 鍵;四個字串欄位長 1–128、只允許 ASCII 可列印字元(0x20–0x7E)。
+_CONTRACT_MJ2_PIN_KEYS = frozenset(("id_sha256", "name", "display_name", "scope", "source"))
+_CONTRACT_MJ2_PIN_STRS = ("name", "display_name", "scope", "source")
+_CONTRACT_MJ2_MAX_ROWS = 8
+
+
+def _contract_mj2_pin_str_ok(value):
+    return isinstance(value, str) and 1 <= len(value) <= 128 and all(0x20 <= ord(ch) <= 0x7E for ch in value)
+
+
+def _contract_mj2_pins_ok(pins):
+    """票 174 §3.2:pins 恰為 {"rows": [...]},rows 長 1–8;每筆恰 5 鍵、id_sha256 為 64 小寫 hex 且彼此不同。"""
+    if set(pins) != {"rows"}:
+        return False
+    rows = pins["rows"]
+    if not isinstance(rows, list) or not 1 <= len(rows) <= _CONTRACT_MJ2_MAX_ROWS:
+        return False
+    seen = set()
+    for pin in rows:
+        if not isinstance(pin, dict) or set(pin) != _CONTRACT_MJ2_PIN_KEYS:
+            return False
+        sha = pin["id_sha256"]
+        if not _is_sha256_hex(sha) or sha in seen:
+            return False
+        seen.add(sha)
+        if not all(_contract_mj2_pin_str_ok(pin[key]) for key in _CONTRACT_MJ2_PIN_STRS):
+            return False
+    return True
+
+
 def _contract_pins_ok(name, pins):
     """pins 形狀(T149-4 封存):`synced-marketplaces-v1` 恰為 {"id_sha256": 64 小寫 hex};`synced-last-round-v1` 恰為 {}。
 
@@ -1412,6 +1452,10 @@ def _contract_pins_ok(name, pins):
     if name == EXT_CONTRACT_LCR:
         return not pins
     if name == EXT_CONTRACT_SK:
+        return not pins
+    if name == EXT_CONTRACT_MJ2:
+        return _contract_mj2_pins_ok(pins)
+    if name == EXT_CONTRACT_LCR2:
         return not pins
     return False
 
@@ -1672,6 +1716,106 @@ def _check_marketplaces(data, pins):
     return None
 
 
+_CONTRACT_MJ2_ROW_KEYS = frozenset(("name", "display_name", "scope", "source", "id", "updated_at"))
+_CONTRACT_MJ2_ROW_STRS = ("name", "display_name", "scope")
+
+
+def _contract_mj_doc(data):
+    """票 174 §3.3:解碼、JSON 解析、最上層型別／重複鍵／三鍵、parserVersion —— 與 `_check_marketplaces`
+    開頭同樣的寫法與代碼(v1 本體不動,v2 另呼叫這裡)。回 `(doc, None)` 或 `(None, 代碼)`。"""
+    c = _contract_code
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None, c("contract_encoding", "utf8")
+    try:
+        doc = json.loads(text, object_pairs_hook=_contract_object, parse_constant=_contract_reject_constant)
+    except (ValueError, RecursionError):
+        return None, c("contract_json", "parse")
+    if not isinstance(doc, dict):
+        return None, c("contract_type", "$")
+    if doc.duplicate:
+        return None, c("contract_duplicate_key", "$")
+    if set(doc) != {"etag", "rows", "parserVersion"}:
+        return None, c("contract_keys", "$")
+    pv = doc["parserVersion"]
+    if type(pv) is not int:
+        return None, c("contract_type", "parserVersion")
+    if pv != 1002:
+        return None, c("contract_value", "parserVersion")
+    return doc, None
+
+
+def _contract_etag_code(etag):
+    """etag 型別／格式:與 `_check_marketplaces` 結尾同樣的規則與代碼。"""
+    if not isinstance(etag, str):
+        return _contract_code("contract_type", "etag")
+    if not (1 <= len(etag) <= 128 and all(33 <= ord(ch) <= 126 for ch in etag)):
+        return _contract_code("contract_format", "etag")
+    return None
+
+
+def _check_marketplaces_v2(data, pins):
+    """票 174 §3.3/§3.5:`.marketplaces.json` 的 v2 檢查。順序照 §3.5 封存表由上而下、遇第一個失敗即回;
+    代碼恰為 {"category", "field"},欄位名 `rows[i].*`(i 為檔案中的位置),不帶任何檔案或名冊的值。
+    檔案 rows 與 pins rows 一一對應(順序不限):筆數相同、每筆 id 指紋都在 pins 且不重複 ⇒ 兩邊集合相同。"""
+    c = _contract_code
+    doc, err = _contract_mj_doc(data)
+    if err is not None:
+        return err
+    rows = doc["rows"]
+    if not isinstance(rows, list):
+        return c("contract_type", "rows")
+    want = pins["rows"]
+    if len(rows) != len(want):
+        return c("contract_rows_count", "rows")
+    by_sha = dict((pin["id_sha256"], pin) for pin in want)
+    seen = set()
+    for i, row in enumerate(rows):
+        f = "rows[%d]" % i
+        if not isinstance(row, dict):
+            return c("contract_type", f)
+        if row.duplicate:
+            return c("contract_duplicate_key", f)
+        if set(row) != _CONTRACT_MJ2_ROW_KEYS:
+            return c("contract_keys", f)
+        rid = row["id"]
+        if not isinstance(rid, str):
+            return c("contract_type", f + ".id")
+        if not rid.startswith("marketplace_"):
+            return c("contract_format", f + ".id")
+        sha = hashlib.sha256(rid.encode("utf-8", "surrogatepass")).hexdigest()
+        pin = by_sha.get(sha)
+        if pin is None:
+            return c("contract_pin", f + ".id")
+        if sha in seen:
+            return c("contract_duplicate_id", f + ".id")
+        seen.add(sha)
+        for key in _CONTRACT_MJ2_ROW_STRS:
+            if not isinstance(row[key], str):
+                return c("contract_type", "%s.%s" % (f, key))
+        for key in _CONTRACT_MJ2_ROW_STRS:
+            if row[key] != pin[key]:
+                return c("contract_value", "%s.%s" % (f, key))
+        src = row["source"]
+        if not isinstance(src, dict):
+            return c("contract_type", f + ".source")
+        if src.duplicate:
+            return c("contract_duplicate_key", f + ".source")
+        if set(src) != {"source"}:
+            return c("contract_keys", f + ".source")
+        if not isinstance(src["source"], str):
+            return c("contract_type", f + ".source.source")
+        if src["source"] != pin["source"]:
+            return c("contract_value", f + ".source.source")
+        ua = row["updated_at"]
+        if not isinstance(ua, str):
+            return c("contract_type", f + ".updated_at")
+        if not _contract_timestamp_ok(ua):
+            return c("contract_format", f + ".updated_at")
+    return _contract_etag_code(doc["etag"])
+
+
 def _check_last_round(data):
     """`.last-complete-round`(契約第 4 節)。超過 37 bytes 已在讀檔時判為 size_cap。"""
     c = _contract_code
@@ -1746,6 +1890,10 @@ def synced_contract_check(name, path, pins, lstat=None, fstat=None):
         if name == EXT_CONTRACT_LCR:
             return _check_last_round(data)
         if name == EXT_CONTRACT_SK:
+            return _check_skills_last_round(data)
+        if name == EXT_CONTRACT_MJ2:
+            return _check_marketplaces_v2(data, pins)
+        if name == EXT_CONTRACT_LCR2:
             return _check_skills_last_round(data)
         return _contract_code("inventory_schema", "contract.name")
     except OSError:
