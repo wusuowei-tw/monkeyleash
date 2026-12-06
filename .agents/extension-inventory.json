@@ -10,20 +10,35 @@
     {
       "path": "plugins/<bucket>/.last-complete-round",
       "contract": {
-        "name": "synced-last-round-v1",
+        "name": "synced-last-round-v2",
         "pins": {}
       },
-      "note": "Jeff 核准 2026-10-10 第七次"
+      "note": "Jeff 核准 2026-12-05 v2（票 174 §8）"
     },
     {
       "path": "plugins/<bucket>/.marketplaces.json",
       "contract": {
-        "name": "synced-marketplaces-v1",
+        "name": "synced-marketplaces-v2",
         "pins": {
-          "id_sha256": "41e3e4753c1d07398036cde9eb538cfda495c2a6deccd5899dc38458141a1e70"
+          "rows": [
+            {
+              "id_sha256": "41e3e4753c1d07398036cde9eb538cfda495c2a6deccd5899dc38458141a1e70",
+              "name": "anthropic-plugin-directory",
+              "display_name": "Anthropic Directory",
+              "scope": "default",
+              "source": "claudeai"
+            },
+            {
+              "id_sha256": "10ccd3c018de2c2e6ac2ccd9de6b8810feb11e5b51eab699d9b162380ded052e",
+              "name": "claude-science",
+              "display_name": "Claude Science",
+              "scope": "default",
+              "source": "claudeai"
+            }
+          ]
         }
       },
-      "note": "Jeff 核准 2026-10-10 第七次"
+      "note": "Jeff 核准 2026-12-04 v2 兩筆"
     },
     {
       "path": "skills/.bucket-<bucket>",
@@ -45,8 +60,8 @@
     },
     {
       "path": "skills/<bucket>/built-in-browser/SKILL.md",
-      "sha256": "2b6a33da0ff4e041c1bcced2b5d2bd39efc5bfde8f5269cadcc4416ad7df4626",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "f5a0cedc49ef7391394f8978e1260f7b4125ed807ef7aafe2ee9d9698dc75f06",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/chrome-browser/LICENSE.txt",
@@ -55,8 +70,8 @@
     },
     {
       "path": "skills/<bucket>/chrome-browser/SKILL.md",
-      "sha256": "c8b0afeee246f333529be3c73c49efaf7d9d10a46d8948b4b736cc758cb4e885",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "80e7d356b19fa3506fdc96b4f84a90bc2ac10772f6e48d38430c25496c1b3687",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/computer-use/LICENSE.txt",
@@ -65,8 +80,8 @@
     },
     {
       "path": "skills/<bucket>/computer-use/SKILL.md",
-      "sha256": "ffbf11e989df3b8c135f6c97e188982908a794a4b1ab640a48e6602129a0206b",
-      "note": "synced 2026-10-28（UTC）；Jeff 核准 2026-10-28（票 158 A-s-R 形狀審查）"
+      "sha256": "6cc75f4cf0cd8e273f28dd930a7acb69b85c786e4e98ae342e03d3a3d96edfdb",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/deep-research/SKILL.md",
@@ -95,8 +110,8 @@
     },
     {
       "path": "skills/<bucket>/docx/SKILL.md",
-      "sha256": "b555a732276bba637440d124c1e1a3f8a322ad0441ae885a611c82083441cab7",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "00d4c61b57602f42fb99a282e5f6b9b2b9c022e7c5b2b1a368271f316addf32e",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/docx/scripts/__init__.py",
@@ -120,8 +135,8 @@
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/helpers/__init__.py",
-      "sha256": "1804a5fc0d06bcfe54e45de7be52821f7edb2639f32a3d5c5ff1dd93c94ac5f0",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "5c456ffc522900399b5f9402f92d66aaf2d9f87655d236c69f60bf07f4fd7c9b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/helpers/pptx_chart.py",
@@ -335,13 +350,18 @@
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/soffice.py",
-      "sha256": "c1b83a67bf7e784ce6255d7b3a58999445f3dad19809845821f1293ab4cbf43e",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "bcfa227707681ffbecc0f0af5c4e7155407b3baaf5cec5cdd41387c97cdd40c7",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
+    },
+    {
+      "path": "skills/<bucket>/docx/scripts/office/symbol_fonts.py",
+      "sha256": "72c02eab3aeb187ef5c5796a779e131a1a306afee9ef564c75ad74a84ae0a442",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/validate.py",
-      "sha256": "21d48e4e86df93e889a01e7d03e7ca63816da3278c9cc4353b89d43246e02364",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "525984583762b9652489d7840d35064460a329b3b1cf68e5db1fe1f9cc4e6a8f",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/validators/__init__.py",
@@ -350,8 +370,8 @@
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/validators/base.py",
-      "sha256": "a5ed6c647ceaf7f48f60386b347ea5c91071073866bdd148532e9eab04c8c347",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "f6ebe0bdc1e5b99f7fe6efa8cde4a8ca8e7b9500a78bb864abda171b91189194",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/validators/docx.py",
@@ -365,8 +385,8 @@
     },
     {
       "path": "skills/<bucket>/docx/scripts/office/validators/redlining.py",
-      "sha256": "25ff68611a7cfcfe88644fe3cf011438c9e9a544ae39bad3ae740d96d99a9d43",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "db4b72ed4bc938ac0c23a5af38e13da74452142c85c5a7b287e7da14db049e5b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/docx/scripts/templates/comments.xml",
@@ -395,8 +415,8 @@
     },
     {
       "path": "skills/<bucket>/google-workspace/SKILL.md",
-      "sha256": "073e4f759b4aa054be72a4f5bb9d8f51d3df3f8e02149605cf5c5dad3412bc83",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "6f78883ebef07ff3644c5ec8e6cef10c6ca59a21063f67b67df13e908a5b1ce0",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/google-workspace/references/charts.md",
@@ -405,13 +425,13 @@
     },
     {
       "path": "skills/<bucket>/google-workspace/references/docs.md",
-      "sha256": "1a0bc6a8cbd98590aaaf2afe295d7332b0019717e7aefb85234675059d2a5554",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "9c54d8a06f697765fb24f8a170f7a0d523e075ecf2480c8b40e850e778cfaab1",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/google-workspace/references/sheets.md",
-      "sha256": "d29f5223f3cf5e1aed270df55d4ba750d92c587e56b5f10f6755e9afdc536de8",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "86f5aea623fc8234c30394ad99b798285b31b0c151963fc14a75b171fda9a1f7",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/google-workspace/references/slides.md",
@@ -420,8 +440,8 @@
     },
     {
       "path": "skills/<bucket>/google-workspace/scripts/docs_index.py",
-      "sha256": "735b8ed4e9c292d0e0cc0af46e7b5f054fbf0bd51148a6b3318de774a4299b96",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "2be5e89e862e6bb94b274c79f321dc111f1750401f7a656e34e067cef7021001",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/google-workspace/scripts/render_export.py",
@@ -430,23 +450,23 @@
     },
     {
       "path": "skills/<bucket>/google-workspace/scripts/sheets_helper.py",
-      "sha256": "c6d92a87fae349b235becf6f7fad110e641b9de100a597fd26e023c3d2dacbf4",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "e5c100e8ec0e00367b7d90f5ed5290a863b894e2ca87caab50da0ca670357cd8",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/google-workspace/scripts/slides_helper.py",
-      "sha256": "40ed9169a005513347aacea800b2fda4860d7b9477e0db50dc9c46705eec1fc8",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "5718fb9603a2ae78571ba1e0363594d782383237257751c3ff0de34091bce97b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/import-memory/SKILL.md",
-      "sha256": "5179b0780b7025c93271c181636a23acc8d05cad3b20584639cbaf1cf9c3b07a",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "2a5da2d9ff92056335c774db9d86b9b49042ddb2998f0765c0e53efc446b5199",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/manifest.json",
-      "sha256": "74e7697d0ddeefe6657b3874ef76715eb6c8f896f48ef6b9805767c04eac19cd",
-      "note": "Jeff 核准 2026-10-28 本次重新登記；可查歷史共 7 次（票 158 A-s-R 形狀審查）"
+      "sha256": "85eb1f4a7fe443a26ae8203daf783ef040ff85200f1740a0dd636a1017141625",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/morning/SKILL.md",
@@ -495,8 +515,8 @@
     },
     {
       "path": "skills/<bucket>/pdf/scripts/convert_pdf_to_images.py",
-      "sha256": "7f58e292a67e18a8ff000d30bad2469389546731f7e8a698cc1d0aed001ea15d",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "577d369e0937181ca70d104ff8d51f7d5e9a08edf278aa5528d58f1d5cd90a49",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pdf/scripts/create_validation_image.py",
@@ -505,8 +525,8 @@
     },
     {
       "path": "skills/<bucket>/pdf/scripts/extract_form_field_info.py",
-      "sha256": "bb235b36f497bbb1c7c6821cecf527bbba7213520de11219da99f7b13a38c109",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "66f3e5cf3e56df6274c5d807b851ed0a4e79c76e8ef602d102356284d9e958e0",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pdf/scripts/extract_form_structure.py",
@@ -515,13 +535,13 @@
     },
     {
       "path": "skills/<bucket>/pdf/scripts/fill_fillable_fields.py",
-      "sha256": "d140872c2e92e41b1e05370ae8d270c5b7f5ebdf55d9905f03bc974a9c708ff5",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "db371d436c18f51da9323a341f4f09a8fbdefb146e618cee60b7cd3e47c09491",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pdf/scripts/fill_pdf_form_with_annotations.py",
-      "sha256": "8a56e063a49ed53c0b0e1d312ecf8023af76816ed139486ec3b539873de202fd",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "9db6f715846514234cb3c7f0696f273d91f5022da015f3e212bc65b54d86b1ce",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/LICENSE.txt",
@@ -530,8 +550,8 @@
     },
     {
       "path": "skills/<bucket>/pptx/SKILL.md",
-      "sha256": "3679488c7e497c9b2f14bf026f39624d4c45b9519d845bc08650ce31598b0d6a",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "df42e413911724d993faff3809ab3325dc5d64bad9871a572c23cf326b4f9246",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/__init__.py",
@@ -550,13 +570,13 @@
     },
     {
       "path": "skills/<bucket>/pptx/scripts/clean.py",
-      "sha256": "5c808cd4dff7e02661ef3c68b5917f4e25097cc6610c92a3a7df4a6366a5c3c1",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "08383e8a2935de0704d591aa39cadda19da4efc201b9970049a94fc3c926f8d4",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/helpers/__init__.py",
-      "sha256": "1804a5fc0d06bcfe54e45de7be52821f7edb2639f32a3d5c5ff1dd93c94ac5f0",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "5c456ffc522900399b5f9402f92d66aaf2d9f87655d236c69f60bf07f4fd7c9b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/helpers/pptx_chart.py",
@@ -770,13 +790,18 @@
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/soffice.py",
-      "sha256": "c1b83a67bf7e784ce6255d7b3a58999445f3dad19809845821f1293ab4cbf43e",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "bcfa227707681ffbecc0f0af5c4e7155407b3baaf5cec5cdd41387c97cdd40c7",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
+    },
+    {
+      "path": "skills/<bucket>/pptx/scripts/office/symbol_fonts.py",
+      "sha256": "72c02eab3aeb187ef5c5796a779e131a1a306afee9ef564c75ad74a84ae0a442",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/validate.py",
-      "sha256": "21d48e4e86df93e889a01e7d03e7ca63816da3278c9cc4353b89d43246e02364",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "525984583762b9652489d7840d35064460a329b3b1cf68e5db1fe1f9cc4e6a8f",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/validators/__init__.py",
@@ -785,8 +810,8 @@
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/validators/base.py",
-      "sha256": "a5ed6c647ceaf7f48f60386b347ea5c91071073866bdd148532e9eab04c8c347",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "f6ebe0bdc1e5b99f7fe6efa8cde4a8ca8e7b9500a78bb864abda171b91189194",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/validators/docx.py",
@@ -800,13 +825,13 @@
     },
     {
       "path": "skills/<bucket>/pptx/scripts/office/validators/redlining.py",
-      "sha256": "25ff68611a7cfcfe88644fe3cf011438c9e9a544ae39bad3ae740d96d99a9d43",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "db4b72ed4bc938ac0c23a5af38e13da74452142c85c5a7b287e7da14db049e5b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/slide_text.py",
-      "sha256": "0deab09d4ae494411ee893f9c69fffc19fe264a6053990a2f066334c0d88d422",
-      "note": "synced 2026-10-26；Jeff 核准 2026-10-26（票 158 A-a-D2 形狀審查，待查 2 項已知）"
+      "sha256": "fd4fa84dee7a702d188f87fecd0b0ca66bfc8557333a6c8be44900a913e11020",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/pptx/scripts/thumbnail.py",
@@ -820,8 +845,8 @@
     },
     {
       "path": "skills/<bucket>/skill-creator/SKILL.md",
-      "sha256": "1d51c0b077c24489baa7fdb6c7072ff0c94479dab7110dad2fc6039a47a4bed4",
-      "note": "synced 2026-10-28（UTC）；Jeff 核准 2026-10-28（票 158 A-q-R 形狀審查）"
+      "sha256": "ef4d259b3530f242cea0b64399107443d7ca0da14d9991b0bf1456b1419c0b13",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/skill-creator/agents/analyzer.md",
@@ -910,13 +935,13 @@
     },
     {
       "path": "skills/<bucket>/xlsx/SKILL.md",
-      "sha256": "caa1e1c29cf974c8d874bf3d0a70838445e7342b570f856ddb3e4a21ef7c7e8b",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "1c04a305a44bc8efeca8cb6041d66899d35c380e0ec3f6ae16a84332e729d2e2",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/helpers/__init__.py",
-      "sha256": "1804a5fc0d06bcfe54e45de7be52821f7edb2639f32a3d5c5ff1dd93c94ac5f0",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "5c456ffc522900399b5f9402f92d66aaf2d9f87655d236c69f60bf07f4fd7c9b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/helpers/pptx_chart.py",
@@ -1130,13 +1155,18 @@
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/soffice.py",
-      "sha256": "c1b83a67bf7e784ce6255d7b3a58999445f3dad19809845821f1293ab4cbf43e",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "bcfa227707681ffbecc0f0af5c4e7155407b3baaf5cec5cdd41387c97cdd40c7",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
+    },
+    {
+      "path": "skills/<bucket>/xlsx/scripts/office/symbol_fonts.py",
+      "sha256": "72c02eab3aeb187ef5c5796a779e131a1a306afee9ef564c75ad74a84ae0a442",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/validate.py",
-      "sha256": "21d48e4e86df93e889a01e7d03e7ca63816da3278c9cc4353b89d43246e02364",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "525984583762b9652489d7840d35064460a329b3b1cf68e5db1fe1f9cc4e6a8f",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/validators/__init__.py",
@@ -1145,8 +1175,8 @@
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/validators/base.py",
-      "sha256": "a5ed6c647ceaf7f48f60386b347ea5c91071073866bdd148532e9eab04c8c347",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "f6ebe0bdc1e5b99f7fe6efa8cde4a8ca8e7b9500a78bb864abda171b91189194",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/validators/docx.py",
@@ -1160,13 +1190,18 @@
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/office/validators/redlining.py",
-      "sha256": "25ff68611a7cfcfe88644fe3cf011438c9e9a544ae39bad3ae740d96d99a9d43",
-      "note": "synced snapshot 2026-10-06 skills；Jeff 核准 2026-10-06"
+      "sha256": "db4b72ed4bc938ac0c23a5af38e13da74452142c85c5a7b287e7da14db049e5b",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
       "path": "skills/<bucket>/xlsx/scripts/recalc.py",
-      "sha256": "dcf6db896993bb103e696632440effd22097fc05711f1d5633d13faad5495056",
-      "note": "synced 2026-10-27；Jeff 核准 2026-10-28（票 158 A-o-D2 形狀審查，待查 3 項已知）"
+      "sha256": "7265aa4a41f5273596ee5694ce8a4d881c18adafb6203fece769107d08403263",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
+    },
+    {
+      "path": "skills/<bucket>/xlsx/scripts/symbol_rows.py",
+      "sha256": "20957a60af8099eac39f08ac8806e412adda63118a46bb784f8df9d4890a7982",
+      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     }
   ]
 }
