@@ -3098,3 +3098,84 @@ def test_ie_V2_extended_evidence_tamper_stops(fx, kind):
     assert fx.resume(run)[0] == ie.EXIT_MISMATCH
     assert pre_register(fx, run)[0] == ie.EXIT_MISMATCH
     assert frozen(fx) == before
+
+
+# ── 票 175 第一刀:名冊 version 6(manifest 正規化基準)與 R10 判定一致 ─────────────────
+#
+# 自 tests/test_synced_manifest_175.py 移來:受測工具標 skip 不出貨,而那支測試檔標 copy ——
+# 裝進新 repo 之後找不到工具。本檔與工具同樣標 skip。斷言逐條保留。
+
+T175_MANIFEST_REL = "skills/%s/manifest.json" % TOKEN
+T175_PIN_KEY = "normalized_sha256"
+T175_SKILLS = {"synth-0/SKILL.md": b"# synth-0\nbody zero\n", "synth-1/SKILL.md": b"# synth-1\nbody one\n"}
+
+
+def t175_manifest(stamp, desc0="zz175-desc-sentinel-0"):
+    skills = [{"skillId": "skill_synth175_%d" % i, "name": "synth-%d" % i,
+               "description": desc0 if i == 0 else "zz175-desc-sentinel-1", "source": "synthetic-origin-175",
+               "updatedAt": stamp, "meta": {"tags": ["t175"]}} for i in range(2)]
+    # 頂層 lastUpdated 是 13 位整數(規格修訂 2026-12-22;任意值,每個時間對到不同的值)。
+    top = {"2026-12-01T00:00:00.000Z": 1700000000001, "2026-12-15T12:34:56.789Z": 1700000000022}
+    return {"lastUpdated": top[stamp], "skills": skills}
+
+
+def t175_pin(doc):
+    """基準指紋由測試自算(合成 manifest 不含數值,規格 A2 的序列化與排序後的 json.dumps 相同)。"""
+    masked = json.loads(json.dumps(doc))
+    masked["lastUpdated"] = "<normalized-time>"
+    for skill in masked["skills"]:
+        skill["updatedAt"] = "<normalized-time>"
+    return sha(json.dumps(masked, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+
+def t175_setup(tmp_path, live_doc):
+    base_doc = t175_manifest("2026-12-01T00:00:00.000Z")
+    entries = [{"path": "skills/.bucket-%s" % TOKEN, "sha256": sha(MARKER), "note": "t175"}]
+    entries += [{"path": "skills/%s/%s" % (TOKEN, rel), "sha256": sha(data), "note": "t175"}
+                for rel, data in sorted(T175_SKILLS.items())]
+    entries.append({"path": T175_MANIFEST_REL, "note": "t175",
+                    "contract": {"name": "synced-skills-manifest-v1", "pins": {T175_PIN_KEY: t175_pin(base_doc)}}})
+    repo = tmp_path / "repo"
+    (repo / ".agents").mkdir(parents=True)
+    git(repo, "init", "-q")
+    for key, value in (("core.autocrlf", "false"), ("user.name", "t"), ("user.email", "t@example.invalid")):
+        git(repo, "config", key, value)
+    (repo / INVENTORY_REL).write_bytes(dump({"schema": "monkeyleash.extension-inventory", "version": 6,
+                                             "entries": entries}))
+    (repo / ALLOWLIST_REL).write_bytes(dump(ALLOWLIST_DOC))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "t175 seed")
+    claude = tmp_path / "claude"
+    synced = claude / "skills" / "synced"
+    (synced / BUCKET).mkdir(parents=True)
+    (synced / (".bucket-" + BUCKET)).write_bytes(MARKER)
+    (synced / BUCKET / "manifest.json").write_bytes(dump(live_doc))
+    for rel, data in T175_SKILLS.items():
+        path = synced / BUCKET / rel
+        path.parent.mkdir(parents=True)
+        path.write_bytes(data)
+    base = os.path.normcase(os.path.realpath(str(tmp_path)))
+    for p in (repo, claude):
+        assert os.path.commonpath([base, os.path.normcase(os.path.realpath(str(p)))]) == base, u"隔離失敗"
+    return repo, claude
+
+
+@pytest.mark.parametrize("case", ["time-only", "description-changed"])
+def test_compat_inventory_evidence_v6_matches_r10(tmp_path, case):
+    """inventory_evidence 在 version 6 假資料下的逐項分類,與同一次 R10 判定一致(既有 classify / cross_check)。"""
+    stamp = "2026-12-15T12:34:56.789Z"
+    live_doc = t175_manifest(stamp) if case == "time-only" else t175_manifest(stamp, "zz175-desc-changed")
+    repo, claude = t175_setup(tmp_path, live_doc)
+    rep = ie._extension_report(repo, str(claude))
+    live = sorted(rep["surfaces"]["synced_files"], key=lambda item: item[0])
+    cls = ie.classify(rep["inventory"]["policy"]["entries"], live, ie._contract_resolver(rep["claude_root"]))
+    ie.cross_check(cls["counts"], rep["synced"], 0)          # 不一致 ⇒ 拋 Stop
+    manifest = [c for c in cls["contracts"] if c["path"] == T175_MANIFEST_REL]
+    assert len(manifest) == 1 and manifest[0]["present"] is True, cls["contracts"]
+    if case == "time-only":
+        assert rep["synced"]["verified"] is True, rep["synced"]
+        assert manifest[0]["result"] is None and cls["differences"] == [], cls
+    else:
+        assert rep["synced"]["verified"] is False, rep["synced"]
+        assert manifest[0]["result"] == {"category": "contract_pin", "field": T175_PIN_KEY}, manifest
+        assert cls["counts"]["mismatch"] == rep["synced"]["mismatch"] == 1, (cls["counts"], rep["synced"])

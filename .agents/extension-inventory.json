@@ -1,6 +1,6 @@
 {
   "schema": "monkeyleash.extension-inventory",
-  "version": 2,
+  "version": 6,
   "entries": [
     {
       "path": "plugins/.bucket-<bucket>",
@@ -52,6 +52,681 @@
         "pins": {}
       },
       "note": "Jeff 核准 2026-10-12 規格七切換（票 151）"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/LICENSE.txt",
+      "sha256": "9c4080f28f3353b400353c18a67b360d9f6afe4f63f5faae2e29f057a872514e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/SKILL.md",
+      "sha256": "5688995ba2f8817ba56b5f0ead7617c7d21933cb26d9e85ed57daa4e22e0ba1b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/THIRD_PARTY_NOTICES.txt",
+      "sha256": "6327c09b03c6425a85d68885e658335cc97b639df304ee32f352fbc614044693",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/android-layout.mjs",
+      "sha256": "379cb0f68917c9ee8bc30729fcb6bc06fa014c87a714c1b5e21cb7902417686c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/android.mjs",
+      "sha256": "1f291b4a6a8c78e6b80bc1579627f19d02e2121794a0619bac907d2f4d788dd0",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/check.mjs",
+      "sha256": "b7243cf6348d1277c2ae37cece84a211d89ceab9214bd1dbf5921d612f2ea61b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/android-text.mjs",
+      "sha256": "cc48fb9162ce0911cfd21d34d74effed00dd6d41cc9e6704cb30b087ebfe0066",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/art-direction.mjs",
+      "sha256": "1e66500b42ff00ef64ff26aa58a10de097fe3e9d340f6756616d9e4de883e430",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/broken.mjs",
+      "sha256": "bb80cafeb47f607d9810c93e0d8129d7fb7b39860951630295c18056d0ef5c85",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/cli-check.mjs",
+      "sha256": "d3dc2a29ccc21a8d759bd45f1721785f2a4a83f33eeb40877704c39c5ac84b59",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/cli-page.mjs",
+      "sha256": "6d1df177009db7ae3bc68cf786073ba1dafb806aec99f1e00281a86f13e8eab7",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/cli.mjs",
+      "sha256": "2f2e67df31f7f3909dd00ee622b737f81a0332a573a28c403460db73d6d38221",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/colors.mjs",
+      "sha256": "35e9fa404e8bccd14e0d2b53b38a05a05a6250ae3f1237639a685466666ebd5e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/config.mjs",
+      "sha256": "db0e46c62e2e8bac6875c669b2e5500c7de2fb0f92656e39817fbf804ef1d399",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/connectors.mjs",
+      "sha256": "3c5ca34e8c1d296b94596aa5d683e8e13c7a944721bf3753c15e105eaec20421",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/dates.mjs",
+      "sha256": "b9f80536401ab4cd13dfd335fefff50c1c827fb71f10b7fb1962dc6fd6071c30",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/design-layout.mjs",
+      "sha256": "7f49c57b4a78b5e1d8006ef77a5d0f77e12918a8decb854dc2ab9c1b32e8bc83",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/design.mjs",
+      "sha256": "d79c59ad712fe3772e6e58dcd4e05f465648245c48d6e907d9eedb10c405d0aa",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/fault.mjs",
+      "sha256": "ab36477fb077ee3117cf5bf80919e62abb0d9d7f4e22eaf5aa7e89e3a1252b35",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/finger.mjs",
+      "sha256": "5ef96affc3e31a4fb081bca2884ee3c8b6ce898e64cd5283f962d9b9e0264e16",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/fonts.mjs",
+      "sha256": "aafd5d967a0759ccb766bca5f3d23c412ec6b351396edf1e65647b8944ad177a",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/frozen.mjs",
+      "sha256": "6cdb123adcfd0cc2ccb064d453d8a27d5fc38f8a6d88f72fa3f943eb9c8551b1",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/help.mjs",
+      "sha256": "94e007cc6992b0f6e3264e9ec8a7d3a4c0272a2eab27c25820f28b2cd911a0d3",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/host-fetch.mjs",
+      "sha256": "22931cfafb677c669ae8e726d459f71cc8384b9748b3438ed467c7923fdbf7fc",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/hours.mjs",
+      "sha256": "6e82345c91da9db97635322a111215ed79966f92e8c2cf86c6214e3813bd3c61",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/hue.mjs",
+      "sha256": "6fdfb3cf30a538a92b1a8e3b829fea8dfb24d32d95c6da9d9eb8391ba252f50d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/icons.mjs",
+      "sha256": "891f45e421711232043c580b6e00044f0c9233dfcfc28e51ab4a607eec607445",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/input.mjs",
+      "sha256": "1bd30e91eb23a5a81e97fff1f47bb51756334f2716979da1724e9a74fdb98c12",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/items.mjs",
+      "sha256": "b5fa87ff840d80940688bd9bb64050b8f569a9d14c5ce598acdfb00867727201",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/limits.mjs",
+      "sha256": "04931a682d330005f8f19fd0ff6097bc303cdcc46693152b91882304eddebc13",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/look.mjs",
+      "sha256": "b4025feb7e9cd6156af2cf2d411a2c25ac65bac70036842df0ccecb104c6f9d7",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/node.mjs",
+      "sha256": "355fc46996e07ea83059e4124bdaec36111d808d8b6645818c5bf296a26fde76",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/page.mjs",
+      "sha256": "e86825b1864763b7d0111614273238784227a96676cc1ee5b80adf12863729dd",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/paint.mjs",
+      "sha256": "efd573e3784dda607cf621deff2c20a162bbe82f12ced81dfdb3f2c52fb6ba1f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/painted-study.mjs",
+      "sha256": "b0b521f1a0a842169e2771db88314107107fa939ec04812414483dd76320404c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/painted-words.mjs",
+      "sha256": "a3b9bb94bb9543cfff8d2493947824d07738adb5dd5e1293b801f6e0c5b3589e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/painted.mjs",
+      "sha256": "501b02695a1cd639cf4733e0bff80f0e960d6a58c8e6c6fc42a9d5bc1566996c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/painting.mjs",
+      "sha256": "f37ea3f6e905de5d7ccea909fa0d5ab80e7f569f76b3af53345bbb8439f09a2f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/paintings.mjs",
+      "sha256": "eb140a9bef9c2b1e2fed8c82f938ee07ea84c9e4d40e42709fcef485c1029a92",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/pick.mjs",
+      "sha256": "2e1a68d046bcc9fcbc82677c1d58ad2026b0d55207fdbc46d3462d25429fed28",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/pixels.mjs",
+      "sha256": "be633324864985643fc69a088c0da87eed5488946d2b771b4aa63089326186e8",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/playful.mjs",
+      "sha256": "4435e7bd225dbd24e037384c18c73f9c4c912ec120d1a8bf6857eeaad2744c3c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/prelude.js",
+      "sha256": "32fd5810ea73487c09c89a5869a67ba9109438c649ff6f97f453b63cb81bc0ab",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/principles.mjs",
+      "sha256": "53e6239ce5d765136b540aee6ef765a5afdd2247f8c4d2a1c30fa085c4b71b8d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/render.mjs",
+      "sha256": "86dffa0acb61962b31c08bdc70f889e5c10647cf45e2ccf3033fbd0c3bc87846",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/review.mjs",
+      "sha256": "dda5d668232514d16e886601ee46a6dd0ea5eebad03e46d75d54671be0918448",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/room.mjs",
+      "sha256": "1f4dc22a0d522da034b22d0fc4246bbd2a1690acfe2e0ed9fb8701ec00cd9d4b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/root.mjs",
+      "sha256": "16eb1884bcd6d93ed077825172d493479bdb39ccfacee38dbfcb4658496a3e5b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/rounds.mjs",
+      "sha256": "f74eb48dac9b133af545d6d6ef1af195b8dcc8866f610c2eebaed27d28df5686",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/runtime.mjs",
+      "sha256": "b981e39617bd59882206a9e05d32a7dc7416dcface15b14567e6f7984b765359",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/sizes.mjs",
+      "sha256": "08d5fa2d5115fdaf0886883482ed502a8e031bdbe2bcac57fde2f08ea021513e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/spoken.mjs",
+      "sha256": "f480773356d7214dd2f8a032c58fc1b69535d9e3db18fede085ef8559929e7a5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/states.mjs",
+      "sha256": "ee518f970fd152feea91d9e87dc169a66cc27ce5af4b3324bf08c6509a8f290e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/system.mjs",
+      "sha256": "2aa2b147f4cb03ba03c3a33d35e2893de51468ef3192c97b426e444381b25b27",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/taps.mjs",
+      "sha256": "3a03eb17c0ca623f2c1af152966ad1bc6a1728198d6b1d73a3fd0fbc0fbddeea",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/texts.mjs",
+      "sha256": "c223ca33bf4a75131e2ad73b543a8d3d61a797b6e22218e8921e0a15d265fbda",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/twice.mjs",
+      "sha256": "fa994604f0933308041282e3065ceea46434bc2b672ef4f125234fbab9156736",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/updates-pass.mjs",
+      "sha256": "6b57946b92f0a3b127a145c807b94df8cab2916a4faefd753df1ab76d79b4691",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/updates.mjs",
+      "sha256": "94348d974356d97e1733f00b3053ef0bf1f905a0102eea40eeeedd9aa633836c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/validate.mjs",
+      "sha256": "262686f9c798d4a838471bfc7b9486b9a7ceabe5be24f0ca10c4897bf5663718",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/validation.mjs",
+      "sha256": "6b58c2308b3499f291bb6307f0fffa7f67c4ac842e3bc0bb1aa4e6ad8ccbe85e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/values.mjs",
+      "sha256": "842648da50f1cc8feebec17aa7cb77be1e46c177c1f41d6a9e568d25fd17ad1e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/verdict.mjs",
+      "sha256": "dca3eb55e22bd49f08ca4a19334f90837e0a080b322cc80af7eb8853091dc5db",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/weeks.mjs",
+      "sha256": "aa53786b99b13cdf873f2337aa16b672ada91b9fe0903b45febbf49371318517",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/checker/words.mjs",
+      "sha256": "c35d4351e04be0d9f97e434378403828d57255f531607f05a06fb602e7f08bd1",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/config.json",
+      "sha256": "9497f49a913fcb782f1c74fc8ef692c659ee7cc8a0e02b8c54e3f54f89c2efe6",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/bike.js",
+      "sha256": "fcf311d9eb3344bce0309fea5557a8640f85110eae2449a198d8debc707332fd",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/coins.js",
+      "sha256": "9fe8accf4d6dd8ddfeabcdeafaf165b1deec536d410d502bde496cfb507db2fd",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/digest.js",
+      "sha256": "0b8dbdcea392ec2f0e9a7a61d8e93684c02410a28d55922ef471e65dbf328998",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/groceries.js",
+      "sha256": "b93dfb25096554ab7a64a5a724d45416e072c7de5590866b03f0b9b817adaf9e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/holidays.js",
+      "sha256": "98d9d7648c64cd757f1d91d827b4c347943c516c94064ce8de1247891e7a22be",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/mail.js",
+      "sha256": "4dddfc1f3a1025cfa977e1931e3a190e26b74462eeecb765a1d7117afd597cc5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/meds.js",
+      "sha256": "5d3c8d4d8a3ca4278d3109ee6117161efb869f7b85840c46ac16fd75feba85f2",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/mortgage.js",
+      "sha256": "0fe6ff0a2ad512b5749c546b0ff15857fd0010c53a33ed870e63d859848b0cea",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/news.js",
+      "sha256": "3da1498439aa39bbeea9ed2bfe7de857e052c7ab381bac5b5998b1af82be9ca7",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/pet.js",
+      "sha256": "307766e9cf7fb1e88fcb1fa3b7f57c9dddd1e1f1f7f737fdc9f3ede8e27c1e66",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/pingpong.js",
+      "sha256": "8523049ead25a9e81599436fac06f36614e8fce6ed0c31a1a05fe85564653b6e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/pushups.js",
+      "sha256": "b91bebf8d29f2afbb582c266bbb5039997ec1a374acfab999a4536e8f5d6bd85",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/rates.js",
+      "sha256": "673c72c065ee1e7fb3a812721834c04fca03396e90635d8e3bf8019fbe244923",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/subs.js",
+      "sha256": "ddc09826914b7b85c963f6c0ddd7e5f0ec700cae3050b6b56564116a733ec406",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/tea.js",
+      "sha256": "c701a677698012a37ae61b3ea4bb96e9b46bd3a9987dfcc5335d0c632c828e67",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/water.js",
+      "sha256": "75fcddd24b351de4ef577a252261f05fe1ffdf5eaea245f2aa45d22265c18bb9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/weather.js",
+      "sha256": "66801d34e98dcea755835be77d2e5f19e4b95bfcdf59b5414c190800072ed5a3",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/examples/word.js",
+      "sha256": "0b0ae14f7efae620345d007013ef00b66fd3bc728a00112554378f3d8d1dc98a",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/icons.json",
+      "sha256": "6269dd7cf385779358ec711db28f502c76ce6197f2f5ac0f04c939089ebe05c9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/kit.js",
+      "sha256": "5bc71928bf73bf176c7eee57fa3a8152368e7a5a3478495088c73d794d128db5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/parts.js",
+      "sha256": "c1524ad88b2a882a41c264741e3c48e59bc4e85503b5b33c3dbdfa0a4008af3e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/picture.mjs",
+      "sha256": "4c6b67603a98ed072f080103472a74dfa4cf8190aec83904e9b5494461f2aef1",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/profiles/android.json",
+      "sha256": "5daf03da15da36e8eb71f007cfed90d7be925c6b9f15fe8ee17d6a08655c787e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/android-example.js",
+      "sha256": "dbf64c4f43003ddfbe3ab61cf087d54ef5b0cb8e86c96193aca44dad8bd69a12",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/character.js",
+      "sha256": "f531c55b4acc0d7601f465513fb5bfc61d0ca9b23e438e58765259e52ac02783",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/character.md",
+      "sha256": "5802383e9ff6da2060f08346feaa2bd61908832b0f9110ee0b944deec1ea9c1e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/clock-face.md",
+      "sha256": "75577d2f526c1e3d1b338a49f3aeed1038f0d72df33e00a63e3a2e2a1072f2fe",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/connector.md",
+      "sha256": "626296c3d0617d203a79215fbd0371bce1f644e775bf93f78a33e57eaf961b03",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/craft-manner.md",
+      "sha256": "cfc7e754edadff391889e5785be1f7a4b8e5a7f29229441b27b67966e09467df",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/craft.md",
+      "sha256": "389c7210b9b33435dcb25b9cf377febebb6739ddd043c398014d7c5d279a2c4b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/data-shapes.md",
+      "sha256": "ce16411e5d506ee986a412209add752667bc299a337f981fc07b5e6984c9917e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/dates.md",
+      "sha256": "16d6d0896c3680fd3ebaa2fdd4c3e4f1e6edb595b13d5b2407e5c287073d7902",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/directions.md",
+      "sha256": "c30f237ca4a9756431166d32570fd58640999256816ec116aed931f4e8ac5fc1",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/doses.md",
+      "sha256": "5385742b0d58dcdfde44a2c0d6fb57c5a79207fa254e10f3f8e502ba166e3916",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/edges.md",
+      "sha256": "c3557ca37862d90c606fc1dfdb5a9894455ebbc3d5ffc05d03ffacbadbcc0493",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/examples.md",
+      "sha256": "696b02e592c3130f6b1faf833dc1c5a21c5237d5490f2c8ce9bf20b0f3ad97e5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/icons.md",
+      "sha256": "842e44df5a247f0e0afaf34119a20e4e747a6573cfd1185048dc92710a8b2c43",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/kit.json",
+      "sha256": "c9338a87b818f57820015fe53d70f21a5b7774071ecbea99482cb41919df3d3d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/look-help.md",
+      "sha256": "0b91f994be5f1b730f058113d966a19df04d37242a33630ae602d3d830973024",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/make.md",
+      "sha256": "1a9e523db9f6a9a87985ef28c130af25ebb0ab2addf7005d96e00425f2fdf94f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/notices.md",
+      "sha256": "784a83045711e8ebadd4f300f977149fcd4f5c44ccd0055348e69ec92ef287a7",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/object.js",
+      "sha256": "2cf22712dfc1e1dbe8015006eb9bbbbb9cb4897c865abf8599867eca18dc3a05",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/object.md",
+      "sha256": "bc729502c897fd3b0c6075f75ad1b77a49f3001d6f4183750cdbf71b7b443f43",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/painted-art.js",
+      "sha256": "549f79656709e40c4393acc45b8d9f116408fe52db70b88a4ba88e1180bee90d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/painted-review.md",
+      "sha256": "49bb281d043361045fba26e4675183645720e937cd57145cb5c8b4ee9390d4e8",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/painted.md",
+      "sha256": "3cfb5e1c3560beea1b92186a0d9b17374fc5a35400d74b998d06b8643542516b",
+      "note": "票 175 名冊更新 20261223T003715Z-a67d5df7"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/painter.md",
+      "sha256": "6a7508aa7292fe80ca8c931b1ec115657dbb2273f2adbb3e32ea8ebae28a596f",
+      "note": "票 175 名冊更新 20261223T003715Z-a67d5df7"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/palettes.json",
+      "sha256": "2906d17918bc16877576eaa5bde37c1da95749ba55a6df54baab5d27135f7327",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/phone.md",
+      "sha256": "0b2f52a50adbc71849c80146c4b30c41a1a72a815c7938c2b5359c81de2d8558",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/picture.md",
+      "sha256": "c203ce1bedff2151d912314393141850324bc4acca80f3370cdc9f5358dce79c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/pixel.js",
+      "sha256": "54c014e11b5709b8c9f5afb3909e5842dd14172847e1bf9f61a7db089c8d654f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/pixel.md",
+      "sha256": "a13e36a2b79458a8a722d06ebbd1cf19ea8b73054843dc56d2a64efe11937f17",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/play.js",
+      "sha256": "33b67ab81b0324e09bf0c55f93a0499f4987cc32385515b0af6f5a74c74fa333",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/playful.md",
+      "sha256": "2362e850526d64c1e435526ef266055bd991d82c594f993f2c17174ea90c4cd6",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/port.md",
+      "sha256": "9f8942e850679510fce634af23b62e64bbe0b99e35798b281a68fc22d23138f4",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/privacy.md",
+      "sha256": "b10fa4ef5e275ce1d9b838282abbb1e2c4becc4010130dafaa96a642b04977a0",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/publish.md",
+      "sha256": "c1f5d7b51921d1feca405fd199d67ca9072d925bbaad91e6fb96a5ae476e1501",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/read-help.md",
+      "sha256": "4ff36d588260af5152c6be5db60dfe9535d2e2cef8ba84e2939f6dbee9adfdd5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/refused.md",
+      "sha256": "d8f13df2d23dc9177157ed7e81b5e1972e656da387261028b336d24bc8c38787",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/review-help.md",
+      "sha256": "a6775fd099ef55b0a9e7bfaa39c57bc2c915042e0ec29f513c8c361e63e47195",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/roles.md",
+      "sha256": "15318204a815de88ae51cf4ae059187ba296d69e9535f5f6a232d143ceb0fe7e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/routine.md",
+      "sha256": "44f9f318392fc871a26e0dea5b5ea5f05921ee691f600bbc546c2999bd367f3d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/sample-help.md",
+      "sha256": "85ec63fdf178f13f650bc1f61d1663c52885b52c2b8d68fc29753c4ee800fef9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/sparks.md",
+      "sha256": "be50ea6a84024d835fd05d62d77192a833ce66f435976bb3156ffd13cb83c151",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/states.md",
+      "sha256": "d9d9cd11afc3a329ce46fec3faab68da6d6d7610777bfb3015bce3fb8aad3863",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/theme.md",
+      "sha256": "c906058a51fb14ca3dcf654aab8d39afea536f37b481353d90a94075a231b570",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/toolkit.md",
+      "sha256": "d95b93d8f479172d6c346c536cb8e7e874f46f7c8629cf6e482102f532e21113",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/two-ways.md",
+      "sha256": "aff3445754bac5a3d96b2b17ab45c52683c595b680c63f9e6daf7cac432d668d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/android-widget-builder/texts/updates.md",
+      "sha256": "35d41d2d6f2bac7cf5d96c33146f17f13d6fc3077f9e481cafb2e827bfc0bf77",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
     },
     {
       "path": "skills/<bucket>/built-in-browser/LICENSE.txt",
@@ -464,9 +1139,749 @@
       "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
     },
     {
+      "path": "skills/<bucket>/iphone-widget-builder/LICENSE.txt",
+      "sha256": "9c4080f28f3353b400353c18a67b360d9f6afe4f63f5faae2e29f057a872514e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/SKILL.md",
+      "sha256": "27ea09694c2dee9d5bc0ede70acefd930a0e46282b3759fc37cc2e1bcc458ecf",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/THIRD_PARTY_NOTICES.txt",
+      "sha256": "a3fe8c6ec725d3762a8f5d22d17ccf149834adc7efb8c03fe003d196eb19c84b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/check.mjs",
+      "sha256": "320d0f83478a3729c808770f3012d65b1fca1b88ac1d119a845d04f1162ed965",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/art-direction.mjs",
+      "sha256": "f85ccb4cebecd23b9c7efe85c4c849013a31cbeaa2ff22f55dd274297f0a1547",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/backups.mjs",
+      "sha256": "7fbeab4df111723db73bb63b483230b673e9acabe702ca87fdaa728a73f7c97e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/broken.mjs",
+      "sha256": "e54ad2e24a30a92f393cd114e2ea8a294516aed3b80755e9db1d426301c7f30b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-cost.mjs",
+      "sha256": "c60941861352a474391f1415a3b99c0891469804d67ad1619714901626759f14",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-decode.mjs",
+      "sha256": "1b0535de52795735aa7b1559916f51560f7a41e2af80b4aaec02b30b2f0dbe09",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-files.mjs",
+      "sha256": "9a167227a5dd223135b9b77e0e8ba991a20a6dcef15944c3395421b1affc31ea",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-fonts.mjs",
+      "sha256": "390b42a93100c29414e0433afa75fc7813a4fae3a1a096465218cb1a1b5fac01",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-host.mjs",
+      "sha256": "a3fc01a635065f3bafb0394966f4619cbaa2b0a5b3da5be83501b0b04684eb50",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-prelude.js",
+      "sha256": "f033e0aad75f7f8ed4f83ab1122078a64db9e5b6a476f9fe4f64743f3c5f8ab9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-raster.mjs",
+      "sha256": "c576211867b68cd61470c52a33b6baf173f9df5978dcc0975b5e70625bba24ee",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas-svg.mjs",
+      "sha256": "84c9575fd68b5f9c0b1344e4348597680737da454a691ec0cce43bb45002f6fd",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/canvas.mjs",
+      "sha256": "fa229fb4e008e284395ea736a9804013da10942e26e3cee540ac63668ff972b3",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/cli-check.mjs",
+      "sha256": "7ee696a4b4a6cffa538cc0aae051d4e63af12a65200073b8142b0d27e960a40e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/cli-page.mjs",
+      "sha256": "641b96d24b8e3d6acbe7835932fae17f4c70908e2adf0f843e8240c9d3b9fc28",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/cli.mjs",
+      "sha256": "e1a6743da18203488c3620e1a26e9b757d2f02d9b11636063ae8103fe89a5849",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/config.mjs",
+      "sha256": "c37abaf466119ba2c6eb942d94dec3dbf7331480951dfc234fc4c5ad6f41e7fe",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/connectors.mjs",
+      "sha256": "f856eb32205a7b2e9dfda695ef3e6c9c0b224b0d4c7aff3415a09fe21e777b46",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/contrast.mjs",
+      "sha256": "34f42c6c3ca059478419c519e4239802475671e1b80a830e6eff7a5dfa0f4d68",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/control.mjs",
+      "sha256": "05a6f60ead3ce96d88a0886bd46870500ad35984e8eac7c5a04f9488afcbdde3",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/dates.mjs",
+      "sha256": "709bed8a010a22f6e640eb4cf602c7f62354f4f66be1368449e9e12129e8b03f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/design-layout.mjs",
+      "sha256": "70098e3d3c1d8d5faef036dbcf8c402788504202afa5e6cd6c6659df817b9285",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/design.mjs",
+      "sha256": "d35b6aab25c49123723adc5f6fb44876f3275b39379465aab79312f0431bd9a9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/fault.mjs",
+      "sha256": "401d8325c95cba5c4400970123115d5e5e90ecf3e0bb92b6fdc06304efcd59cd",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/frozen.mjs",
+      "sha256": "49b4b33cb7cf2bf8d6937cb94762cbb6fc88f55cae858a3a4190da7b1a74f305",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/host-fetch.mjs",
+      "sha256": "95a3ee25a2b116b71189d878bc623c789282405c59a470b595e4fc1453250b9b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/icons.mjs",
+      "sha256": "3c1bf9190f1e278a0bf12c56311109523738500b4a823124158a3939ea83af0c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/items.mjs",
+      "sha256": "3ab54f28959d9136cda161f5ae39a961c002b50d7b003eef2ae6dcf89a354ecf",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/kinds.mjs",
+      "sha256": "49a72fd997006bc7ee30db227d6ea0696f8d45813a3e64b86598695c848d804f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/limits.mjs",
+      "sha256": "5ac045c95a7e80ee0bb7bbc5110a07c2afe7840b329b5b02e257fffaf3fa2320",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/lock-screen.mjs",
+      "sha256": "ce75e0909cc2ce4d4992e5c41df215f6ee8df03d0bf70a82c16d6ccd41fa000e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/long-lists.mjs",
+      "sha256": "6e2bcd7b4eeceefdc39092e2ddb5bae5b3768a9b14ab92c34d5062143999fbb3",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/look.mjs",
+      "sha256": "a4dff6e4f077eb5a09152bbb597374289f2d417283d0cfef7b0dbc619f1dbda3",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/node.mjs",
+      "sha256": "05de3c268ed07c6f3c4fc2fe245753faa16e20997ea3a3e7f69aa35bd006846f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/page.mjs",
+      "sha256": "45872cdbeed9cd5852f6e9345e1cd9233adf233e6f650dde5aa1644264498332",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/paint.mjs",
+      "sha256": "df59f9e29c43460dfa9c1c2c25ffa3d17d1081cbd42ae44b0ed54391f8f282c4",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-art.js",
+      "sha256": "3748e46793e388850970f59079dc4ea1a40f502a1aa8a82cbae088e7dce57773",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-crossings.mjs",
+      "sha256": "8acf321603906a26bc3ace0a346b211d88eaa116bd2e14cbc38a6c38ae4f3919",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-guidelines.mjs",
+      "sha256": "313292055185cc31400276350a58e6c2bb84f7b84aa9253db9cbcdd4f9eaa35c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-legibility.mjs",
+      "sha256": "5c0515d5d61912e5527ae2a06e8e4fbc3327ec5babfc49e0c429a15f7fc5f0af",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-parts.mjs",
+      "sha256": "ee816e747ec3b2c8b6bed114af9ca9fb10d9a677cf1202c280b38af2ebee2381",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-sheet.mjs",
+      "sha256": "047be03a994aa944b6ca9fde5154e6fe9bea5f9db2e05209eb7c88c78f091ddb",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-states.mjs",
+      "sha256": "7447c2e6fbe13da3809088d103e38c6f96cfad0136a14ecfaf4c8f636df580b0",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted-study.mjs",
+      "sha256": "ff03617e91e0f61bea80146fae09112598aba176ff2a65d9fa6c51becbb0626c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/painted.mjs",
+      "sha256": "3c8d5e2f0fc20e1f7390d967aa9286b71eb25fb3f2c8a60679af1d60b598d832",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/png.mjs",
+      "sha256": "36ae9ac19058345d6ca052635841e67d98f154fb6f5c331e194d6de6a046f603",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/prelude.js",
+      "sha256": "29f7c84c77c11bac670729345de76005ff3934e7abd10c963c1f963d1e8813d9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/principles.mjs",
+      "sha256": "53f37a7d3140b29384cf641da3b07b6cc0b7bbcf0aa6518c61f3750144c29bdf",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/profiles.mjs",
+      "sha256": "7a44678ec927a3429dbe7135e6665480e38633e2b4a1b9cd7b967d9f40fb6a44",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/render.mjs",
+      "sha256": "5d5491712d45c4b1f0cd2261b3a58b6f05723e8f25d3ca6af7c5d754ae31d32d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/review.mjs",
+      "sha256": "395a88ba62ee397a1280e4af718ca6aa6a6c5070c3a87dbe695bdc94db47df7b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/root.mjs",
+      "sha256": "2555553817a0c48b85e104c1f3b7fb65be260b14e79fbb1dd1f288862b758011",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/rounds.mjs",
+      "sha256": "a688e39a4cb22e118a01fa2be815e11726ca0f80e4392a9bb919b313a4f276e1",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/runtime.mjs",
+      "sha256": "c64cd97eb2df75f0c6add2d864c569454b92e03f0420796ccc2aaeb70c3766b4",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/settings.mjs",
+      "sha256": "00759185067d4728b9645f0b0a2851fd43c06ff4d97efda4aa29ec9180409152",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/sizes.mjs",
+      "sha256": "ab2deaecc0aad5442ee599896a0d742920e2b4ea1308e5ae2fcc0611a8498eb9",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/sources.mjs",
+      "sha256": "da7f990150f7e7961286efad8c0fc75705e67356643b638e0e75774d83a6a513",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/spoken.mjs",
+      "sha256": "e8340991d54e24216c2718fa52c054ed2dccaf3a14301f3a99f0b7989e261f8e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/stamp.mjs",
+      "sha256": "04437482db524a8340bbb30785630aacbce83473331aca147eb6dcf29f07138f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/states.mjs",
+      "sha256": "1f48fac528c95a33b632ab7e3d4db346b620b45940c91342ad8691c28b1e135f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/styling.mjs",
+      "sha256": "88f32e28c134f83b2bb7c7d527b06442c3b3c67f9d035381164614d2e00b5bb2",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/swift.mjs",
+      "sha256": "4f1074f7192d81499be20d6aa60da537d43d985d1933dcabee46327ede7e8c9d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/system.mjs",
+      "sha256": "f8993de94aed365bfed75f89d00b41af441c9d0fcdb08616355a258d10604834",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/taps.mjs",
+      "sha256": "bf12c9189632c9984bb0473c728294e1acdfe1aca2a91ba39a9bc1635fb8c12b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/texts.mjs",
+      "sha256": "1f61b431102e9583c62c96905dde47654c1d74bbdf03ccd8205f0afdf4a93c4a",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/tinted.mjs",
+      "sha256": "6caee2a2794ef8e8210b314cd76c5d2822d3a89e4b29fad75ac89f48cb59b1d1",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/updates-pass.mjs",
+      "sha256": "1ca80c8934b48ca9cc0dfda6f799f3f8a177eaaecc9dc669d2accd2b7a13592e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/updates.mjs",
+      "sha256": "8d1a962825c75184660008c72340577a83887b23074a3a1db1eb58911123a159",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/validate.mjs",
+      "sha256": "abf192660a9f7b8c3b84f389265a8b8590fb8676ac3e98afdaa48c2534082d21",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/validation.mjs",
+      "sha256": "4d6c1a87745f78dafe1dc184d7e2af54a58c0b08d2e7cbf6998dc028850a742b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/values.mjs",
+      "sha256": "08eb9d70d9c100cfe7b0f59505d44ed8a040f26e0a721a5fb0b3eafbc3e1bf73",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/verdict.mjs",
+      "sha256": "28695a02925240227797d8102e360d455688a7729574c2a6ac34a7df8b9f9524",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/weeks.mjs",
+      "sha256": "e298acc16b3b4e1566c52adb97ca8c4b135fdf66edad4a849bbfc1a97cd07f8b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/checker/words.mjs",
+      "sha256": "95dec7d36a7f613ec72cf23866cda6ddd1cb11ff4c4045309f27e738b9cad5f7",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/config.json",
+      "sha256": "869f67383245a8c1f45937645a7099b5a9f2fd2ce5eba49efcdd757ddcdc052d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/bike.js",
+      "sha256": "43a46269269185dc7596a6a6293e5e2a5fe3166c825390e063aca9b2549b13dd",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/coins.js",
+      "sha256": "54c73f4141d8cc4015364528bcb23ebf9f25783a9930150e782038be387454f4",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/digest.js",
+      "sha256": "7b0af7824fddd878dd45f57f0d3c17357bcb5d600ef1ac8041a03898dcff693f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/flight.js",
+      "sha256": "ed66e9dc83d860f6a1fe30d01394efd3660516b191e51bf0bdec4ccff430e85c",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/groceries.js",
+      "sha256": "23db1ce6133d8bb3e8d324f836fa5441187831da9e2208b51f4fa37d71d70c7f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/holidays.js",
+      "sha256": "473b336465188d0f92005386d2f67e8c795ae4c83400918a27135de20cc749fa",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/mail.js",
+      "sha256": "02fdf1f7d678fa876a064c26148df32ef0519c46f96ae2eccd3fd401e8aac2cb",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/meds.js",
+      "sha256": "a9a14696a7115a3cfc5739a0d832052b154c97d2fd9bcf89184d6d12a13fe8be",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/meeting.js",
+      "sha256": "371510030ea8bb66b937f2c58f882a99f513ed1f9b8047f44dbad1a9ff3d091b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/mortgage.js",
+      "sha256": "e3c7cfee3b55e53eb2b26c9d175781220443c80bffc4a4f21694991cd757e12a",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/news.js",
+      "sha256": "c53f5411db9293ec089c98442026b3360bf56a7dd687626d7bff04f332cd4b82",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/pet.js",
+      "sha256": "c3e52d5ab2c9bac509d269271265de91ad58404c91d3cdcef6eeeaab5b92986e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/pingpong.js",
+      "sha256": "25281653dc4985c112cb0bc3fa10ef55fa945030581b1cafbbc41219e01dff81",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/pushups.js",
+      "sha256": "5171e2908ba8599f94a2ac42fcb670f1465774042c007737b39024fcd38f9b02",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/rates.js",
+      "sha256": "9b347f3b8fed5383f7aeca06e231aed34470be76a7e8b784d9820aec20d4cdeb",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/subs.js",
+      "sha256": "f739b82fb01f75ad6fc350213fd500fdbbec725b9ce2fe4db486bcc53c57c537",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/tasks.js",
+      "sha256": "20511b086cb74200d49b3c82a345af69c7247806c85da8f47a190ac5d007c204",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/tea.js",
+      "sha256": "83ea333cf568bfb8d9b3a3d50753d195e5cefd3707811281ee1164feeb590e1e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/trip.js",
+      "sha256": "f1166011fe28659e731c9027021bf62c25f77a07117b4d2cae3b9cbc1b4f47d8",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/water.js",
+      "sha256": "607df9a96adc2d1a1ae5286a404263b5ef124efbb2578272a198ff3f6202152f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/weather.js",
+      "sha256": "98c167c30a105e83e11ba15030afd7d63e87dde5264124969c530c2d5cc387a5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/examples/word.js",
+      "sha256": "79105f621e6359f9f0b705f18d19adf2103a2eb5f9d98d181ae15d868f093471",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/icons.json",
+      "sha256": "9208e760260d3938f87ee5a0cd61170e0f7f4ecab421e33190974aa68a1c601e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/kit.js",
+      "sha256": "25e973026ef5a5adc0328f4c2e4af9eba38806e901e18bf7be0a5b97089f8704",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/layout.mjs",
+      "sha256": "6f3ec69c504293015ec8feff49aac1c5e4e94128d3559407455ba301c46452a2",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/parts.js",
+      "sha256": "eba69eb6bc08d5e1adbf86ace1b3b30037a0bac22fecb84b6f16f2eb03a3bc27",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/phosphor-names.tsv",
+      "sha256": "23d25e02216e3d88da294100529ba090ab3e68197699da9114a7264630dc0777",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/phosphor/LICENSE",
+      "sha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/phosphor/aliases.tsv",
+      "sha256": "b72237436c25bdcf0f378538fac49d32d52743a512f4fdfd702ad62fe4278502",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/phosphor/drawings.tsv",
+      "sha256": "542ef5c0891d69821404ab1bf9fa1e0b3e8b10cb5d110e79b151409fce7985b2",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/picture.mjs",
+      "sha256": "974fe25cb90fe4f104881a85ed7490aeefdcb27e85e2c130f23b490757aa8bcb",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/profiles/FONTS-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/profiles/FONTS.md",
+      "sha256": "6fe303caab100e261130c031b8952b2890dcc4897788c49cf8fc9444d3776d20",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/profiles/ios-27.0.json",
+      "sha256": "17ad3cb83d184b2a7d2f5b6dcd65a89b684411a43b33769e44011d9c77f10bae",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/clock-face.md",
+      "sha256": "c9ff0eaade7a6af3cadb4f00e6e5fb7088d65bcdb5cf011de04d68125b6bf52b",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/connector.md",
+      "sha256": "4b86d3ea7a9657023c3b31e40b39899badb593e0914ebbc50f7708f9650789b0",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/craft.md",
+      "sha256": "6e1af3723d2d8cf4f8ec0fead3ff4549ee9c092215b85ffebf338c2ee7d5c042",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/data-shapes.md",
+      "sha256": "218e26eb71d21f67ef43ce8b98617e5af9c11ff7517de9ac413044aaf2ba5686",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/dates.md",
+      "sha256": "de390ae6256d4fac18cada61c345668d5bb6d6d6dc56ff48814eb7a284490f3d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/directions.md",
+      "sha256": "9eb4bacc1ad55d7ebeac717cea4d3f98cb1f09fe65fa9ac9c0fc172efe2cade7",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/doses.md",
+      "sha256": "01c0dc11eb1027749f87e1306b4ee96845ca3be04e53ef9b6dbda4d3bb6d3123",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/edges.md",
+      "sha256": "90b614b6e764e533ffb573377f297b3c467e6576ce6eff9f4340aa89a5428a90",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/examples.md",
+      "sha256": "a5abce3b80362edfeed9deeebc1d9250c6fbf0db8b614bd2b507f999e7533c15",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/icons.md",
+      "sha256": "b6ca6058d2d56b6c4253c3583abc348b11e9b498dd33c043446e7ded60a29471",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/kit.json",
+      "sha256": "01ce62b6ccf325abdd2113442f0eea47f9c1e1349871306c41d59fcda427afee",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/limits.md",
+      "sha256": "07709a58ba2f27565f0ba08453f9f7fa267b3311e7514177269fec0b9c121df4",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/lock-screen.md",
+      "sha256": "eaccc68b1a9ed08170a209a2b704e08a6e596a2881808471219fbe80d8a28cf0",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/look-help.md",
+      "sha256": "82f9cb32dc22444c3f739b29022692c3eee8812e1ef82aa3abe6807b5b923c70",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/painted.md",
+      "sha256": "e00e9f5923f86f734510868dd18cfdca15b03a0ff415d5917704297cac61b83a",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/painter.md",
+      "sha256": "1e4ce65b36d1dac5c35fadba8ea3ebcc78d0e84d8d444e506040d3ae4a6c414f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/palettes.json",
+      "sha256": "39cdb9f844f94c17a4174b3a3a5a553981a88b947d9e3c0c52f6e5ff8fa1b06e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/phone.md",
+      "sha256": "c0614b0cac2f901041ce0374fcb61e1490becd047758f8d130704a7b7ed6f250",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/picture.md",
+      "sha256": "8c653796b30125b9d10cd335a51cfac805857637ea1009c8d0396821eadcbd09",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/privacy.md",
+      "sha256": "81f8f6a888d1404977d3bc878e04bf7c46d10e68669985922ed371c1d3f9e1ca",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/publish.md",
+      "sha256": "82e64221447e162bab62a726606aa2722df4a352024daec462ffbd0eb4456897",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/read-help.md",
+      "sha256": "8670c8d5cc9a7bc99caa9af4fd4d8a6e2b2c8d6713e26689a44b7dcf42e59754",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/refused.md",
+      "sha256": "7a47aa8e43a425eea994330b162c1ad1c0d6c4df9ed7aae24c2b6f1681105d37",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/review-help.md",
+      "sha256": "e25dd34da42e689b92d45a90c600c47b1c2d2b7acf962b3c74c8b2a884459021",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/routine.md",
+      "sha256": "babb6f49ce33a9a37bdf775fecf10e039782c69cf1d57984aa3a3655b08fdebf",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/sample-help.md",
+      "sha256": "f9c84060fd9b4dfc6bd7e7a1a764c16802d468587b5e97e7d28cbf956752a53d",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/sites.md",
+      "sha256": "2f4dd0f288aace4445916388b58d4a708eadcb8d9bfa516dd42895322a8907f4",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/smart-stack.md",
+      "sha256": "2c52b31ab2725c13aa887c97ad071d12d2d63d6a8e36e7212df949f9bbc955ff",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/sparks.md",
+      "sha256": "a26370e0cd10ff206e3b3b7835d48a3278b8cc2ff3814b969586296639bcc157",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/states.md",
+      "sha256": "e5228008e967433f906f22181ffce57ea9c0aae99ad5ff1b57fcbc91239aa79f",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/system.md",
+      "sha256": "c050f03097a03b6ce24d1a4e2fd646c64df9a94f9119be58f45d584291bd9749",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/theme.md",
+      "sha256": "2f69fa9a7574df475f59db79d07dfd064bea80551f9d234fc988fdade3e78698",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/toolkit.md",
+      "sha256": "d95b93d8f479172d6c346c536cb8e7e874f46f7c8629cf6e482102f532e21113",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/two-ways.md",
+      "sha256": "070f0c18c33573bfdbd626a556b02860be5459752d9e070004356d85394ccff8",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
+      "path": "skills/<bucket>/iphone-widget-builder/texts/updates.md",
+      "sha256": "c61f4955b8ffd16096f9e836b543702774d4daef7785582357b86a2b3d0c4ab5",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
+    },
+    {
       "path": "skills/<bucket>/manifest.json",
-      "sha256": "85eb1f4a7fe443a26ae8203daf783ef040ff85200f1740a0dd636a1017141625",
-      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
+      "contract": {
+        "name": "synced-skills-manifest-v1",
+        "pins": {
+          "normalized_sha256": "41c1cf359ffb0ed234142a44550110c27c6861e408ff6c862e841ef9bb94872f"
+        }
+      },
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
     },
     {
       "path": "skills/<bucket>/morning/SKILL.md",
@@ -845,8 +2260,8 @@
     },
     {
       "path": "skills/<bucket>/skill-creator/SKILL.md",
-      "sha256": "ef4d259b3530f242cea0b64399107443d7ca0da14d9991b0bf1456b1419c0b13",
-      "note": "synced 2026-12-05（UTC）；Jeff 核准 2026-12-05（票 174 §8 重新登記）"
+      "sha256": "d1e2116a261cd37880d242dbe6caef0bcfb9be367a0801cc63167f74b3a52d4e",
+      "note": "票 175 名冊更新 20261222T210411Z-426e749a"
     },
     {
       "path": "skills/<bucket>/skill-creator/agents/analyzer.md",

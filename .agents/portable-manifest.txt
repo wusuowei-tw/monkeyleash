@@ -96,6 +96,7 @@ bootstrap.sh                    skip
 .claude/portable/setup_gates_env.py copy
 .claude/portable/gates-lock-upstream-tests.txt skip
 .claude/portable/inventory_evidence.py skip
+.claude/portable/synced_manifest_candidate.py copy
 .agents/pipeline-stages.yaml    copy
 .agents/skills/                 copy
 # 使用者層分類表(票 22 Phase 2)。**copy 而不是 generate**:它列的是
@@ -287,6 +288,9 @@ tests/test_shadow_review.py     copy
 tests/test_gitlink_downstream_cycle.py copy
 tests/test_synced_contract_149.py copy
 tests/test_synced_platform_149.py copy
+tests/test_synced_manifest_175.py copy
+tests/test_r10_block_log_175.py copy
+tests/test_synced_manifest_candidate.py copy
 # 票 152 批二:包裝器 `.claude/hooks/redlight_run.py` 與初始化腳本由 `.claude/hooks/ copy` 涵蓋;
 # 它的測試與合成樣本一起出貨。**標記不等於同步**:下游同步仍未授權(規格 R-DEP)。
 tests/test_redlight_run.py      copy

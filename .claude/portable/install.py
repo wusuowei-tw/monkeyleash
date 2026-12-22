@@ -111,7 +111,11 @@ _HEX40 = re.compile(r"\A[0-9a-f]{40}\Z")
 # 原本不被任何規則守著 —— 不是使用者疏忽,是安裝器沒給預設。
 # `.venv-gates/`(票 156 G4):閘門專用 venv,新下游由 setup_gates_env 先登記在 .git/info/exclude,
 # 正式安裝時由這裡永久寫進 .gitignore。
-GITIGNORE_FRAMEWORK = ("__pycache__/", ".cache/", "/.claude/skills/", "/skills/", ".venv-gates/")
+# 最後一行是票 175 的漂移帳:**精確路徑,不忽略整個 .dev/** —— 其他證據檔要不要進版控由各 repo 決定。
+GITIGNORE_FRAMEWORK = ("__pycache__/", ".cache/", "/.claude/skills/", "/skills/", ".venv-gates/",
+                       "/.dev/synced-drift.jsonl")
+DRIFT_LEDGER_REL = ".dev/synced-drift.jsonl"
+LEDGER_GIT_TIMEOUT = 10
 # 憑證副檔名用組裝而不寫死 —— 寫死的話 leak_scan 的通用 pattern 會擋住
 # 本檔自己的 commit(防禦清單長得像洩漏)。與 tests/test_leak_scan.py 同一手法。
 GITIGNORE_SECRETS = ((".env", ".env.*", "!.env.example", "credentials.json",
@@ -1112,9 +1116,15 @@ def inventory_candidate(target, claude_root=None, upstream_head=None, upstream_i
     up_inv = upstream_inventory if upstream_inventory is not None else upstream_inventory_head()
     carried = _carry_contracts(rl, up_inv, synced_pairs, report.get("claude_root"))
     synced_entries = [carried.get(e["path"], e) for e in entries(synced_pairs, "synced")]
-    inv = {"schema": rl.EXT_INVENTORY_SCHEMA,
-           "version": rl.EXT_INVENTORY_VERSION_CONTRACT if carried else rl.EXT_INVENTORY_VERSION,
-           "entries": synced_entries}
+    # 票 175 第一刀:承接到 version 6 專屬契約(manifest 正規化基準)⇒ version 6;否則照舊(v2 / v1,
+    # 與本票之前逐位元相同)。舊版名冊不會因此取得純時間戳放行:v6 專屬契約只會從 v6 上游承接,
+    # 而 v1、v2 名冊出現它一律被 redlight 判不合格(下面的 policy 驗證)。
+    v6_only = getattr(rl, "_EXT_CONTRACT_V6_ONLY", frozenset())
+    if any(e["contract"]["name"] in v6_only for e in carried.values()):
+        version = rl.EXT_INVENTORY_VERSION_MANIFEST
+    else:
+        version = rl.EXT_INVENTORY_VERSION_CONTRACT if carried else rl.EXT_INVENTORY_VERSION
+    inv = {"schema": rl.EXT_INVENTORY_SCHEMA, "version": version, "entries": synced_entries}
     if not (rl._extension_allowlist_ok(allow) and rl._extension_inventory_ok(inv)):
         raise SystemExit("[安裝/名冊候選] 產生的候選沒有通過 redlight 的 policy 驗證 —— 下游未寫入。")
     doc = {"schema": CANDIDATE_SCHEMA, "version": CANDIDATE_VERSION,
@@ -1297,7 +1307,8 @@ def _fs_snapshot(target):
 def _git_state(target):
     """R1:HEAD、index、tracked / untracked / ignored、repo-local config、core.hooksPath(git 看得到的那一半)。"""
     def g(*args):
-        p = subprocess.run(["git"] + list(args), cwd=target, capture_output=True)
+        # 票 175:觀測不得改寫被觀測的 .git/index(`git status` 預設會順手更新它的時間快取)。
+        p = subprocess.run(["git", "--no-optional-locks"] + list(args), cwd=target, capture_output=True)
         return p.returncode, p.stdout
     return {"head": g("rev-parse", "--verify", "-q", "HEAD"),
             "symref": g("symbolic-ref", "-q", "HEAD"),
@@ -1444,6 +1455,36 @@ def _reverify_before_commit(target, approved_hash):
         raise _ReverifyMismatch(data, digest)
 
 
+def _ledger_git(args, target):
+    """漂移帳保護狀態的唯讀 git 查詢(有逾時)。抽成函式是為了讓失敗可以被測試注入。"""
+    return subprocess.run(["git", "--no-optional-locks"] + list(args), cwd=target, capture_output=True,
+                          timeout=LEDGER_GIT_TIMEOUT)
+
+
+def _require_ledger_protected(target):
+    """票 175:version 6 的下游,漂移帳的完整路徑必須**未受追蹤且受到忽略**;否則閘門會擋下每一次放行。
+
+    在寫完忽略清單之後、第一個安裝 commit 之前呼叫 —— 那時停下,既有的自動復原還涵蓋得到。
+    不帶 `--no-index`;查詢失敗、逾時或非預期結束碼一律停止。只查詢,不改任何檔案。
+    """
+    why = "無法確認是否未受追蹤且受到忽略"
+    try:
+        listed = _ledger_git(["ls-files", "--", DRIFT_LEDGER_REL], target)
+        if listed.returncode == 0:
+            if listed.stdout.strip():
+                why = "已受 Git 追蹤"
+            else:
+                ignored = _ledger_git(["check-ignore", "-q", "--", DRIFT_LEDGER_REL], target).returncode
+                if ignored == 0:
+                    return
+                if ignored == 1:
+                    why = "未被忽略(目標另有規則使安裝器加入的忽略樣式不生效)"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    raise SystemExit("[安裝/漂移帳] %s %s —— version 6 名冊需要這個路徑未受 Git 追蹤且受到忽略(/%s);"
+                     "在第一個安裝 commit 之前停止。" % (DRIFT_LEDGER_REL, why, DRIFT_LEDGER_REL))
+
+
 def main(target, approve_inventory=None):
     sandbox = _registered_sandbox(target)
     if approve_inventory is not None and not (isinstance(approve_inventory, str)
@@ -1490,6 +1531,8 @@ def main(target, approve_inventory=None):
 
         # 新裁決 3:第一個 git add / commit 之前重驗。
         _reverify_before_commit(target, approved_hash)
+        if approved["inventory"]["version"] == rl.EXT_INVENTORY_VERSION_MANIFEST:
+            _require_ledger_protected(target)     # 票 175:動到 index 之前;舊版名冊不做這項確認
         run(["git", "add", "-A"], target)
         # **在 add 之後、commit 之前。** `update-index --chmod` 改的是既有 index 條目,
         # 放在 add 之前沒有對象可改;放在 commit 之後那個 mode 進不了這一筆。

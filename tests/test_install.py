@@ -78,7 +78,8 @@ class TestInstallerDefaults:
         """框架垃圾清單不因秘密清單的加入而變動(前導斜線語意見 install.py 註解)。"""
         assert install_mod.GITIGNORE_FRAMEWORK == (
             "__pycache__/", ".cache/", "/.claude/skills/", "/skills/",
-            ".venv-gates/")  # 票 156 G4:framework 清單含 .venv-gates/
+            ".venv-gates/",  # 票 156 G4:framework 清單含 .venv-gates/
+            "/.dev/synced-drift.jsonl")  # 票 175:漂移帳(精確一行,不忽略整個 .dev/)
 
 
 class TestEnumerationDoesNotLoseFilesToGitignore:
@@ -2788,3 +2789,476 @@ class TestTicket174S8CarriesLastRoundV2:
         _data, msg = _t174s8i_run(mod, t, claude)
         assert msg is not None and _T174S8I_MARK not in msg, _t174s8i_actual(msg)
         assert (u"contract %s 驗證失敗" % _T174S8I_V2) in msg, _t174s8i_actual(msg)
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# 票 175 第一刀(乙)—— installer 對名冊 version 6(manifest 正規化基準)的相容性
+# ══════════════════════════════════════════════════════════════════════════
+#
+# 沿用票 171 的 helper(只呼叫不修改)。claude_root、target、上游來源一律在 tmp;每個測試先斷言在 tmp 之下。
+# 正規化基準由本段 `_t175_pin` 獨立計算(合成 manifest 不含數值,A2 的序列化與 json.dumps 排序輸出一致),
+# 不呼叫正式程式的正規化函式。
+
+_T175_T0 = "2026-12-01T00:00:00Z"
+_T175_T1 = "2026-12-15T08:30:00.5+08:00"
+_T175_SKM = "synced-skills-manifest-v1"
+_T175_SKM_REL = "skills/<bucket>/manifest.json"
+_T175_DESC_MARK = "t175-desc-sentinel"
+
+
+def _t175_isolated(tmp_path, *paths):
+    base = os.path.normcase(os.path.realpath(str(tmp_path)))
+    for p in paths:
+        rp = os.path.normcase(os.path.realpath(str(p)))
+        try:
+            inside = os.path.commonpath([base, rp]) == base
+        except ValueError:
+            inside = False
+        assert inside, u"隔離失敗:解析出的根目錄不在 pytest 暫存資料夾之下"
+
+
+# 與每個 updatedAt 成對的頂層 lastUpdated(13 位整數,規格修訂 2026-12-22;任意值,彼此不同)。
+_T175_TOP = {_T175_T0: 1700000000001, _T175_T1: 1700000000022}
+
+
+def _t175_manifest(t=_T175_T0, desc=_T175_DESC_MARK):
+    doc = {"lastUpdated": _T175_TOP[t], "skills": [{"name": "alpha", "source": "origin-t175", "updatedAt": t,
+                                         "description": desc}]}
+    return _t169_json.dumps(doc, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def _t175_pin(data):
+    doc = _t169_json.loads(data.decode("utf-8"))
+    doc["lastUpdated"] = "<normalized-time>"
+    for s in doc["skills"]:
+        s["updatedAt"] = "<normalized-time>"
+    text = _t169_json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return _t169_sha(text.encode("utf-8"))
+
+
+def _t175_skm_entry(pin):
+    return {"path": _T175_SKM_REL, "contract": {"name": _T175_SKM, "pins": {"normalized_sha256": pin}},
+            "note": u"t175 upstream note"}
+
+
+def _t175_upstream_v6(pin=None, with_baseline=True):
+    up = _t171_upstream(contracts=("sk",))
+    up["version"] = 6
+    if with_baseline:
+        up["entries"].append(_t175_skm_entry(_t175_pin(_t175_manifest()) if pin is None else pin))
+    return up
+
+
+def _t175_claude(base, manifest_bytes, contracts=("sk",)):
+    claude = _t171_claude(base, contracts=contracts)
+    if manifest_bytes is not None:
+        (claude / "skills" / "synced" / _T171_BKT / "manifest.json").write_bytes(manifest_bytes)
+    return claude
+
+
+def _t175_run(mod, t, claude, up):
+    """回 (候選 bytes, None);SystemExit ⇒ (None, 訊息)。SystemExit 不外漏,讓失敗落在斷言。"""
+    try:
+        data, _h = mod.inventory_candidate(str(t), claude_root=str(claude), upstream_head="1" * 40,
+                                           upstream_inventory=up)
+    except SystemExit as e:
+        return None, str(e.code)
+    return data, None
+
+
+# 寫死的候選內容:取自本票實作前的正式版本 41adc0350bff0eea1343128d2bc42e561fce5ef3 的原始碼字面,
+# 不是執行修改後程式得到的。不在執行時讀 HEAD —— 提交之後 HEAD 就是修改後的版本,比對會變成自己比自己。
+#   install.py:94-98      候選 schema / version / 兩種 note
+#   install.py:1057       正規序列化:鍵排序、分隔符 , 與 :、非 ASCII 不跳脫、UTF-8
+#   install.py:1091、1095 項目依路徑排序;sha256 項目為 {note, path, sha256}
+#   install.py:1116       有承接 ⇒ version 2,否則 version 1;:1120-1123 頂層欄位;:1122 target 的寫法
+#   redlight.py:1071-1073、1096-1098、1105  policy 的 schema / version / 欄位
+# 填入的只有本測試自造的值:target 路徑與 commit、合成檔案位元組的 SHA-256(由 hashlib 算,不經受測程式)。
+# hook command 以替身固定,不隨來源 repo 的 settings.json 變動。
+_T175_HOOK = "t175-fixed-hook-command"
+_T175_HEAD_TOP = (u'{"agent_gates_head":"1111111111111111111111111111111111111111",'
+                  u'"allowlist":{"dev_mod_files":[],"mcp_json_servers":[],'
+                  u'"project_settings_hook_commands":["t175-fixed-hook-command"],'
+                  u'"schema":"monkeyleash.extension-allowlist","user_commands":[],"user_skill_plugins":[],"version":1},'
+                  u'"inventory":{"entries":[%s],"schema":"monkeyleash.extension-inventory","version":%d},'
+                  u'"schema":"monkeyleash.install-candidate","target":{"head":"%s","path":%s},"version":1}')
+_T175_SHA_ITEM = u'{"note":"install-candidate(票 169)","path":"%s","sha256":"%s"}'
+_T175_CONTRACT_ITEM = (u'{"contract":{"name":"%s","pins":%s},'
+                       u'"note":"install-candidate(票 171 承接上游已提交名冊的 contract 項目)","path":"%s"}')
+
+
+def _t175_expected_bytes(target, manifest_bytes, version):
+    """version 1、2 候選的完整預期位元組。順序即路徑的碼位排序。"""
+    def sha_item(path, data):
+        return _T175_SHA_ITEM % (path, _t169_sha(data))
+    lcr, mj, sk = ("plugins/<bucket>/.last-complete-round", "plugins/<bucket>/.marketplaces.json",
+                   "skills/<bucket>/.last-complete-round")
+    if version == 2:
+        contracts = {lcr: _T175_CONTRACT_ITEM % ("synced-last-round-v1", u"{}", lcr),
+                     mj: _T175_CONTRACT_ITEM % ("synced-marketplaces-v1", u'{"id_sha256":"%s"}'
+                                                % _t169_sha(_T171_MJ_ID.encode("utf-8")), mj),
+                     sk: _T175_CONTRACT_ITEM % ("synced-skills-last-round-v1", u"{}", sk)}
+    else:
+        contracts = {lcr: sha_item(lcr, _T171_LCR), mj: sha_item(mj, _t171_mj_bytes()), sk: sha_item(sk, _T171_SK)}
+    items = [sha_item("plugins/.bucket-<bucket>", b"t171 marker\n"), contracts[lcr], contracts[mj],
+             sha_item("plugins/<bucket>/plugin.json", b"{}\n"),
+             sha_item("skills/.bucket-<bucket>", b"t171 marker\n"), contracts[sk],
+             sha_item("skills/<bucket>/SKILL.md", b"# t171 synced skill\n"),
+             sha_item(_T175_SKM_REL, manifest_bytes),
+             sha_item("skills/<bucket>/ref/notes.md", b"t171 notes\n")]
+    path = os.path.normcase(os.path.realpath(str(target))).replace("\\", "/")
+    head = _t156_git(target, "rev-parse", "HEAD").stdout.decode("ascii").strip()
+    return (_T175_HEAD_TOP % (u",".join(items), version, head,
+                              _t169_json.dumps(path, ensure_ascii=False))).encode("utf-8")
+
+
+def _t175_state(target):
+    """目標 repo 的四項狀態:HEAD、索引(mode / blob / 路徑)、git status(含 ignored)、
+    工作樹每個資料夾與每個檔案的指紋(不含 `.git/`;連結記為 link)。"""
+    tree = {}
+    for dp, dns, fns in os.walk(str(target)):
+        if os.path.samefile(dp, str(target)):
+            dns.remove(".git")
+        for name in dns + fns:
+            p = os.path.join(dp, name)
+            rel = os.path.relpath(p, str(target)).replace("\\", "/")
+            if os.path.islink(p):
+                tree[rel] = "link"
+            elif os.path.isdir(p):
+                tree[rel] = "dir"
+            else:
+                with open(p, "rb") as f:
+                    tree[rel] = _t169_sha(f.read())
+    return {"head": _t156_git(target, "rev-parse", "HEAD").stdout,
+            "index": _t156_git(target, "ls-files", "-s").stdout,
+            "status": _t156_git(target, "status", "--porcelain=v1", "--untracked-files=all", "--ignored").stdout,
+            "tree": tree}
+
+
+class TestTicket175InstallV6:
+
+    @pytest.mark.parametrize("local_t", [_T175_T0, _T175_T1], ids=["same", "time-only"])
+    def test_t175_v6_baseline_match_candidate_is_v6(self, tmp_path, local_t):
+        """上游 v6、本機 manifest 與基準正規化相符(含只有時間戳不同)⇒ 候選為 v6、承接 manifest 契約、通過驗證。"""
+        claude = _t175_claude(tmp_path / "home", _t175_manifest(local_t))
+        t = _t156_clean_git_target(tmp_path)
+        _t175_isolated(tmp_path, claude, t)
+        mod = _load("install_t175_match", "install.py")
+        up = _t175_upstream_v6()
+        data, msg = _t175_run(mod, t, claude, up)
+        assert msg is None, "ACTUAL=%s" % msg
+        inv = _t171_inv(data)
+        assert inv["version"] == 6, "ACTUAL=%r" % (inv["version"],)
+        e = _t171_by_path(inv).get(_T175_SKM_REL)
+        assert e is not None and e.get("contract") == up["entries"][-1]["contract"], "ACTUAL=%r" % (e,)
+        assert "sha256" not in e, "ACTUAL=%r" % (e,)
+        rl = mod._source_redlight()
+        assert rl._extension_inventory_ok(inv) is True
+
+    @pytest.mark.parametrize("case", ["other-content", "undecidable"])
+    def test_t175_v6_local_mismatch_or_undecidable_stops(self, tmp_path, case):
+        """上游 v6、本機 manifest 其他內容不符或無法判定 ⇒ SystemExit(只帶代碼、不帶內容);target 不變。"""
+        local = _t175_manifest(_T175_T1, desc="changed-t175") if case == "other-content" else b"{not json"
+        claude = _t175_claude(tmp_path / "home", local)
+        t = _t156_clean_git_target(tmp_path)
+        _t175_isolated(tmp_path, claude, t)
+        before = _t156_snapshot(t)
+        mod = _load("install_t175_bad_" + case, "install.py")
+        _data, msg = _t175_run(mod, t, claude, _t175_upstream_v6())
+        want = "contract_pin/normalized_sha256" if case == "other-content" else "contract_json/parse"
+        assert msg is not None and want in msg, "ACTUAL=%s" % msg
+        assert "changed-t175" not in msg and _T175_DESC_MARK not in msg, "ACTUAL=%s" % msg
+        assert _t156_snapshot(t) == before, "ACTUAL=TARGET_CHANGED"
+
+    def test_t175_v6_without_baseline_stops(self, tmp_path):
+        """上游 v6 但缺少 manifest 基準 ⇒ 上游名冊不合格 ⇒ SystemExit;target 不變。"""
+        claude = _t175_claude(tmp_path / "home", _t175_manifest())
+        t = _t156_clean_git_target(tmp_path)
+        _t175_isolated(tmp_path, claude, t)
+        before = _t156_snapshot(t)
+        mod = _load("install_t175_nobase", "install.py")
+        _data, msg = _t175_run(mod, t, claude, _t175_upstream_v6(with_baseline=False))
+        assert msg is not None and u"上游 HEAD 名冊沒有通過" in msg, "ACTUAL=%s" % msg
+        assert _t156_snapshot(t) == before, "ACTUAL=TARGET_CHANGED"
+
+    def test_t175_v6_mismatch_main_zero_write(self, tmp_path, monkeypatch, capsys):
+        """走 main:上游 v6、本機 manifest 其他內容不符 ⇒ 停止;target 位元組不變、沒有候選檔(沒有部分更新)。"""
+        _t169_home(tmp_path, monkeypatch)
+        home_claude = _t169_home_dir(tmp_path)
+        (home_claude / "skills" / "synced" / "t169bucket" / "manifest.json").write_bytes(
+            _t175_manifest(_T175_T1, desc="changed-t175"))
+        mod, cands = _t169_mod(tmp_path, monkeypatch, "t175_main_bad")
+        monkeypatch.setattr(mod, "upstream_inventory_head", lambda root=None: _t175_upstream_v6())
+        t = _t169_target(tmp_path, "target-t175")
+        _t175_isolated(tmp_path, home_claude, t, cands)
+        before = _t156_snapshot(t)
+        code, out = _t169_run(mod, t, capsys)
+        assert code not in (0, None, mod.EXIT_INVENTORY_PENDING), "ACTUAL=%s" % out
+        assert _t156_snapshot(t) == before, "ACTUAL=TARGET_CHANGED"
+        assert _t169_candidates(cands) == [], "ACTUAL=CANDIDATE_WRITTEN"
+
+    @pytest.mark.parametrize("up_version", [1, 2])
+    def test_t175_v1_v2_candidate_bytes_unchanged_from_base(self, tmp_path, monkeypatch, up_version):
+        """上游 v1、v2 ⇒ 候選與本票實作前(41adc03,寫死的預期內容)逐位元組相同;本機有 manifest。"""
+        local = _t175_manifest(_T175_T1)
+        claude = _t175_claude(tmp_path / "home", local, contracts=("sk", "lcr", "mj"))
+        t = _t156_clean_git_target(tmp_path)
+        _t175_isolated(tmp_path, claude, t)
+        up = _t171_upstream() if up_version == 2 else _t171_upstream(contracts=())
+        mod = _load("install_t175_cur_%d" % up_version, "install.py")
+        monkeypatch.setattr(mod, "_settings_hook_commands", lambda _root: [_T175_HOOK])
+        data, msg = _t175_run(mod, t, claude, up)
+        assert msg is None, "ACTUAL=%s" % msg
+        assert data == _t175_expected_bytes(t, local, up_version), "ACTUAL=BYTES_DIFFER"
+        assert _t171_inv(data)["version"] == up_version
+
+    def test_t175_v2_candidate_never_has_manifest_contract(self, tmp_path):
+        """v2 候選永遠不含 manifest 契約:上游 v2 ⇒ manifest 以 sha256 項目登記;上游 v2 夾帶 manifest 契約 ⇒ 停止。"""
+        claude = _t175_claude(tmp_path / "home", _t175_manifest())
+        t = _t156_clean_git_target(tmp_path)
+        _t175_isolated(tmp_path, claude, t)
+        mod = _load("install_t175_v2only", "install.py")
+        data, msg = _t175_run(mod, t, claude, _t171_upstream(contracts=("sk",)))
+        assert msg is None, "ACTUAL=%s" % msg
+        inv = _t171_inv(data)
+        assert inv["version"] == 2, "ACTUAL=%r" % (inv["version"],)
+        e = _t171_by_path(inv).get(_T175_SKM_REL)
+        assert e is not None and set(e) == {"path", "sha256", "note"}, "ACTUAL=%r" % (e,)
+        assert not any(x.get("contract", {}).get("name") == _T175_SKM for x in inv["entries"])
+        smuggled = _t171_upstream(contracts=("sk",))
+        smuggled["entries"].append(_t175_skm_entry(_t175_pin(_t175_manifest())))
+        data2, msg2 = _t175_run(mod, t, claude, smuggled)
+        assert data2 is None and msg2 is not None, "ACTUAL=%s" % msg2
+
+    @pytest.mark.parametrize("scenario", ["same-bytes", "time-only"])
+    def test_t175_v6_full_install_then_first_commit(self, tmp_path, monkeypatch, capsys, scenario):
+        """上游 v6 的完整安裝。情境 1:本機 manifest 與上游基準整檔相同;情境 2:只有合法時間戳不同。
+
+        兩者都要:安裝完成、安裝後權威判定與探針通過、探針前後 status 一致、不留下攔截帳本;漂移帳受到忽略、
+        恰好一筆。裝好之後的第一次一般提交走閘門 ⇒ 放行,去重不追加。"""
+        baseline = _t175_manifest()
+        local = baseline if scenario == "same-bytes" else _t175_manifest(_T175_T1)
+        assert (_t169_sha(local) == _t169_sha(baseline)) is (scenario == "same-bytes")
+        assert _t175_pin(local) == _t175_pin(baseline)
+        _t169_home(tmp_path, monkeypatch)
+        home_claude = _t169_home_dir(tmp_path)
+        (home_claude / "skills" / "synced" / "t169bucket" / "manifest.json").write_bytes(local)
+        t = _t169_target(tmp_path, "target-t175-full", real_venv=True)
+        mod, cands = _t169_mod(tmp_path, monkeypatch, "t175_full_" + scenario.replace("-", "_"))
+        _t175_isolated(tmp_path, home_claude, t, cands)
+        monkeypatch.setattr(mod, "upstream_inventory_head", lambda root=None: _t175_upstream_v6())
+        shots, commits, normalized = [], [], []
+        real_snapshot, real_run, real_source = mod._probe_snapshot, mod.run, mod._source_redlight
+
+        def recording_snapshot(target, watched):
+            shots.append(real_snapshot(target, watched))
+            return shots[-1]
+
+        def recording_run(args, cwd, check=True):
+            if list(args[:2]) == ["git", "commit"]:
+                commits.append("--no-verify" in args)
+            return real_run(args, cwd, check=check)
+
+        def recording_source():
+            rl = real_source()
+            real_normalize = rl.normalize_skills_manifest
+
+            def normalize(data):
+                res, code = real_normalize(data)
+                normalized.append((data == local, code is None and res["normalized_sha256"] == _t175_pin(baseline)))
+                return res, code
+            rl.normalize_skills_manifest = normalize
+            return rl
+        monkeypatch.setattr(mod, "_probe_snapshot", recording_snapshot)
+        monkeypatch.setattr(mod, "run", recording_run)
+        monkeypatch.setattr(mod, "_source_redlight", recording_source)
+        _t169_run(mod, t, capsys)
+        _f, h = _t169_only_candidate(cands)
+        capsys.readouterr()
+        mod.main(str(t), approve_inventory=h)            # 自我檢查不過 ⇒ SystemExit
+        out = capsys.readouterr().out
+        # 安裝:候選產生時走到正規化判定,且讀的就是本機這一份。
+        assert normalized and set(normalized) == {(True, True)}, "ACTUAL=%r" % (normalized,)
+        # 安裝器自己的兩次提交帶 --no-verify(不經閘門);只有探針那一次經過閘門。
+        assert commits == [True, True, False], "ACTUAL=%r" % (commits,)
+        assert len(shots) == 2 and shots[0] == shots[1], "ACTUAL=%r" % ([s["status"] for s in shots],)
+        # 探針只被 R4 擋:synced 已通過(v6 名冊只登記正規化指紋),也沒有走到漂移帳那一步。
+        assert u"[R10][enforce] [R4] 鏡像缺少" in out, out
+        assert u"未受管入口" not in out and "drift_ledger/" not in out, out
+        inv = _t169_json.loads((t / ".agents" / "extension-inventory.json").read_text(encoding="utf-8"))
+        assert inv["version"] == 6, "ACTUAL=%r" % (inv["version"],)
+        assert list((t / ".dev").glob("intercepts-*.jsonl")) == []
+        # 安裝後權威判定(install.verify 直接跑 gate.py --pre-commit)通過,並寫下一筆漂移紀錄:閘門端也走到正規化放行。
+        ledger = t / ".dev" / "synced-drift.jsonl"
+        lines = ledger.read_text(encoding="utf-8").splitlines()
+        assert len(lines) == 1, "ACTUAL=%r" % (lines,)
+        rec = _t169_json.loads(lines[0])
+        assert rec["sha256"] == _t169_sha(local) and rec["normalized_sha256"] == _t175_pin(baseline), rec
+        status = real_run(["git", "status", "--porcelain=v1", "--untracked-files=all"], str(t))[1]
+        assert "synced-drift" not in status, "ACTUAL=%s" % status
+
+        # 裝好之後的第一次一般提交(真的 git commit、真的 hook)⇒ 放行,去重不追加。
+        rc, first = real_run(["git", "commit", "--allow-empty", "-q", "-m", "t175 first"], str(t), check=False)
+        assert rc == 0, "ACTUAL=%s" % first
+        assert ledger.read_text(encoding="utf-8").splitlines() == lines
+
+    def test_t175_rollback_with_tracked_gitignore_reports_the_real_reason(self, tmp_path, monkeypatch, capsys):
+        """與 version 6 無關:上游 v2、目標原本就有受追蹤的 .gitignore,第一次提交之前因既有的名冊重驗而停止
+        ⇒ 自動復原不得誤報「復原後與開始前不一致」,顯示的是真正的停止原因。"""
+        _t169_home(tmp_path, monkeypatch)
+        bucket = _t169_home_dir(tmp_path) / "skills" / "synced" / "t169bucket"
+        (bucket / ".last-complete-round").write_bytes(_T171_SK)
+        t = _t169_target(tmp_path, "target-t175-rollback")
+        (t / ".gitignore").write_bytes(b"keep-me/\n")
+        _t156_git(t, "add", ".gitignore")
+        _t156_git(t, "commit", "-q", "-m", "t175 tracked gitignore")
+        mod, cands = _t169_mod(tmp_path, monkeypatch, "t175_rollback_v2")
+        _t175_isolated(tmp_path, bucket, t, cands)
+        monkeypatch.setattr(mod, "upstream_inventory_head", lambda root=None: _t171_upstream(contracts=("sk",)))
+        _t169_run(mod, t, capsys)
+        _f, h = _t169_only_candidate(cands)
+        assert _t171_inv(_f.read_bytes())["version"] == 2
+        real_policy = mod.write_extension_policy
+
+        def policy_then_user_layer_changes(*args, **kwargs):
+            result = real_policy(*args, **kwargs)
+            (bucket / "SKILL.md").write_bytes(b"# changed after approval\n")
+            return result
+        monkeypatch.setattr(mod, "write_extension_policy", policy_then_user_layer_changes)
+        before = _t175_state(t)
+        code, out = _t169_run(mod, t, capsys, approve_inventory=h)
+        assert u"復原後與開始前不一致" not in out and u"未恢復" not in out, "ACTUAL=%s" % out
+        assert code == mod.EXIT_REVERIFY_ROLLED_BACK, "ACTUAL=%s" % out
+        assert u"第一個 commit 前依現況重算的 hash 與核准值不一致" in out, "ACTUAL=%s" % out
+        assert _t175_state(t) == before, "ACTUAL=TARGET_CHANGED"
+
+    # 目標 repo 在安裝前就讓帳本路徑不受保護的幾種佈置:{相對路徑: 內容},以及 git 查詢失敗的兩種。
+    _T175_UNPROTECTED = [
+        ("nested-negation", {".dev/.gitignore": b"!synced-drift.jsonl\n"}, None, u"未被忽略"),
+        ("line-then-negation", {".gitignore": b"keep-me/\n/.dev/synced-drift.jsonl\n!/.dev/synced-drift.jsonl\n"},
+         None, u"未被忽略"),
+        ("tracked", {".gitignore": b"keep-me/\n", ".dev/synced-drift.jsonl": b'{"t175": "tracked"}\n'},
+         None, u"已受 Git 追蹤"),
+        ("query-timeout", {".gitignore": b"keep-me/\n"}, "timeout", u"無法確認"),
+        ("query-error", {".gitignore": b"keep-me/\n"}, "error", u"無法確認"),
+    ]
+
+    @pytest.mark.parametrize("case, files, failure, why", _T175_UNPROTECTED, ids=[c[0] for c in _T175_UNPROTECTED])
+    def test_t175_v6_unprotected_ledger_stops_before_first_commit(self, tmp_path, monkeypatch, capsys,
+                                                                  case, files, failure, why):
+        """v6、帳本路徑未受保護(否定樣式 / 已受追蹤 / 查詢失敗)⇒ 第一次提交之前停止;自動復原後四項逐項核對。"""
+        import subprocess as _sp
+        _t169_home(tmp_path, monkeypatch)
+        home_claude = _t169_home_dir(tmp_path)
+        (home_claude / "skills" / "synced" / "t169bucket" / "manifest.json").write_bytes(_t175_manifest(_T175_T1))
+        t = _t169_target(tmp_path, "target-t175-unprotected", real_venv=True)
+        for rel, data in files.items():
+            path = t.joinpath(*rel.split("/"))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            _t156_git(t, "add", "-f", rel)
+        # 不在安裝器寫入紀錄內的既有內容:受追蹤的檔、被忽略的檔、空資料夾(git 看不到)。
+        (t / "notes").mkdir()
+        (t / "notes" / "keep.txt").write_bytes(b"t175 tracked, never written by the installer\n")
+        _t156_git(t, "add", "notes/keep.txt")
+        with open(str(t / ".git" / "info" / "exclude"), "a", encoding="utf-8", newline="\n") as f:
+            f.write("/t175-ignored/\n")
+        (t / "t175-ignored" / "empty").mkdir(parents=True)
+        (t / "t175-ignored" / "local.bin").write_bytes(b"t175 ignored\x00\n")
+        (t / "t175-empty-dir").mkdir()
+        _t156_git(t, "commit", "-q", "-m", "t175 existing files")
+        mod, cands = _t169_mod(tmp_path, monkeypatch, "t175_unprotected_" + case.replace("-", "_"))
+        _t175_isolated(tmp_path, home_claude, t, cands)
+        monkeypatch.setattr(mod, "upstream_inventory_head", lambda root=None: _t175_upstream_v6())
+        if failure is not None:
+            def broken(_args, _target):
+                if failure == "timeout":
+                    raise _sp.TimeoutExpired(cmd="git", timeout=1)
+                return _sp.CompletedProcess(args=["git"], returncode=128, stdout=b"", stderr=b"fatal")
+            monkeypatch.setattr(mod, "_ledger_git", broken, raising=False)
+        commits, real_run = [], mod.run
+
+        def recording_run(args, cwd, check=True):
+            if list(args[:2]) == ["git", "commit"]:
+                commits.append(list(args))
+            return real_run(args, cwd, check=check)
+        monkeypatch.setattr(mod, "run", recording_run)
+        _t169_run(mod, t, capsys)
+        _f, h = _t169_only_candidate(cands)
+        before = _t175_state(t)
+        code, out = _t169_run(mod, t, capsys, approve_inventory=h)
+        after = _t175_state(t)
+        assert commits == [], "ACTUAL=%r" % (commits,)
+        # 顯示的是各情境真正的停止原因(完整字句),不是「未恢復」。
+        shown = {u"未被忽略": u"未被忽略(目標另有規則使安裝器加入的忽略樣式不生效)", u"已受 Git 追蹤": u"已受 Git 追蹤",
+                 u"無法確認": u"無法確認是否未受追蹤且受到忽略"}[why]
+        assert code == (u"[安裝/漂移帳] .dev/synced-drift.jsonl %s —— version 6 名冊需要這個路徑未受 Git 追蹤且受到忽略"
+                        u"(/.dev/synced-drift.jsonl);在第一個安裝 commit 之前停止。" % shown), "ACTUAL=%s" % out
+        assert u"未恢復" not in out and u"復原後與開始前不一致" not in out, "ACTUAL=%s" % out
+        assert u"下游已復原到安裝前狀態並逐項驗證過" in out, "ACTUAL=%s" % out
+        for rel in ("app.txt", "notes/keep.txt", "t175-ignored/local.bin", "t175-ignored/empty", "t175-empty-dir"):
+            assert rel in before["tree"], rel
+        assert after["head"] == before["head"], "ACTUAL=HEAD_CHANGED"
+        assert after["index"] == before["index"], "ACTUAL=INDEX_CHANGED"
+        assert after["status"] == before["status"], "ACTUAL=%r" % (after["status"],)
+        changed = sorted(p for p in set(before["tree"]) | set(after["tree"])
+                         if before["tree"].get(p) != after["tree"].get(p))
+        assert changed == [], "ACTUAL=%r" % (changed,)
+
+    @pytest.mark.parametrize("up_version, preset", [(1, False), (2, False), (2, True)],
+                             ids=["v1", "v2", "v2-line-already-there"])
+    def test_t175_old_versions_install_only_adds_the_ignore_line(self, tmp_path, monkeypatch, capsys,
+                                                                 up_version, preset):
+        """上游 v1、v2 的完整安裝:照舊完成、不做帳本確認;忽略清單只多那一行。已有相同一行 ⇒ 只出現一次。
+
+        預期的框架段取自 41adc03 的 install.py:114 與 :289-292 字面,加上本票新增的一行。"""
+        line = "/.dev/synced-drift.jsonl"
+        _t169_home(tmp_path, monkeypatch)
+        bucket = _t169_home_dir(tmp_path) / "skills" / "synced" / "t169bucket"
+        (bucket / "manifest.json").write_bytes(_t175_manifest(_T175_T1))
+        (bucket / ".last-complete-round").write_bytes(_T171_SK)
+        t = _t169_target(tmp_path, "target-t175-old", real_venv=True)
+        existing = "keep-me/\n" + (line + "\n" if preset else "")
+        (t / ".gitignore").write_bytes(existing.encode("utf-8"))
+        _t156_git(t, "add", ".gitignore")
+        _t156_git(t, "commit", "-q", "-m", "t175 gitignore")
+        mod, cands = _t169_mod(tmp_path, monkeypatch, "t175_old_%d_%d" % (up_version, preset))
+        _t175_isolated(tmp_path, t, cands)
+        up = _t171_upstream(contracts=("sk",) if up_version == 2 else ())
+        monkeypatch.setattr(mod, "upstream_inventory_head", lambda root=None: up)
+        queries = []
+        monkeypatch.setattr(mod, "_ledger_git", lambda *a: queries.append(a), raising=False)
+        _t169_run(mod, t, capsys)
+        _f, h = _t169_only_candidate(cands)
+        mod.main(str(t), approve_inventory=h)
+        capsys.readouterr()
+        inv = _t169_json.loads((t / ".agents" / "extension-inventory.json").read_text(encoding="utf-8"))
+        assert inv["version"] == up_version, "ACTUAL=%r" % (inv["version"],)
+        assert queries == [], "ACTUAL=%r" % (queries,)
+        assert not (t / ".dev" / "synced-drift.jsonl").exists()
+        got = (t / ".gitignore").read_bytes().decode("utf-8")
+        framework = (u"# 六站閘門會產生的東西(鏡像目錄由 skills 工具重建)\n"
+                     u"__pycache__/\n.cache/\n/.claude/skills/\n/skills/\n.venv-gates/\n")
+        assert got.startswith(existing + framework + ("" if preset else line + "\n")), "ACTUAL=%s" % got
+        assert got.splitlines().count(line) == 1, "ACTUAL=%s" % got
+        assert ".dev/" not in got.splitlines() and "/.dev/" not in got.splitlines(), "ACTUAL=%s" % got
+
+    @pytest.mark.parametrize("existing_version", [1, 2])
+    def test_t175_existing_downstream_inventory_not_rewritten(self, tmp_path, monkeypatch, capsys, existing_version):
+        """下游已有 v1 或 v2 名冊 ⇒ 安裝停止,該檔位元組不變、不會被改寫為 v6。"""
+        _t169_home(tmp_path, monkeypatch)
+        mod, cands = _t169_mod(tmp_path, monkeypatch, "t175_existing_%d" % existing_version)
+        monkeypatch.setattr(mod, "upstream_inventory_head", lambda root=None: _t175_upstream_v6())
+        t = _t169_target(tmp_path, "target-t175-existing")
+        existing = _t171_upstream(contracts=("sk",) if existing_version == 2 else ())
+        (t / ".agents").mkdir()
+        inv_path = t / ".agents" / "extension-inventory.json"
+        inv_path.write_text(_t169_json.dumps(existing), encoding="utf-8")
+        _t156_git(t, "add", ".agents/extension-inventory.json")
+        _t156_git(t, "commit", "-q", "-m", "t175 existing inventory")
+        _t175_isolated(tmp_path, t, cands)
+        before = inv_path.read_bytes()
+        code, out = _t169_run(mod, t, capsys)
+        assert code not in (0, None), "ACTUAL=%s" % out
+        assert inv_path.read_bytes() == before, "ACTUAL=INVENTORY_CHANGED"
+        assert _t169_json.loads(before.decode("utf-8"))["version"] == existing_version

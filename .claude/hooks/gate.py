@@ -25,6 +25,7 @@ import json
 import os
 import posixpath
 import re
+import stat
 import subprocess
 import sys
 import time
@@ -4585,7 +4586,7 @@ def roll_intercepts(now=None):
     return rolled
 
 
-def log_intercept(msg, command=None, at_commit=False, now=None):
+def log_intercept(msg, command=None, at_commit=False, now=None, fields=None, status=None):
     """把一筆**真的擋下來**的攔截寫進當月帳本。append-only。
 
     欄位沿用票 68 已經定案的指紋三欄(`cmd_sha256` / `cmd_verb` / `cmd_len`),
@@ -4606,6 +4607,10 @@ def log_intercept(msg, command=None, at_commit=False, now=None):
            "at_commit": bool(at_commit)}
     rec.update(cmd_fingerprint(command))
     rec["message"] = msg or ""
+    # 票 175 丁(設計 (ii)):`fields` 併入結構化欄位;`status` 是 list 時,寫入成功 append True、失敗 append False
+    # 並改印「阻擋紀錄未寫入」。兩者都不帶 ⇒ 行為與輸出和之前完全相同(R7 既有呼叫點不帶)。
+    if fields:
+        rec.update(fields)
 
     # 整理失敗**不得吃掉這一筆** —— 記錄比整理重要。但也不得無聲:
     # 沒被收掉的月檔會一直長,而那正是輪替要防的事。
@@ -4621,10 +4626,17 @@ def log_intercept(msg, command=None, at_commit=False, now=None):
     try:
         _append_jsonl(path, rec)
     except Exception as e:
+        if status is not None:
+            status.append(False)
+            _err(u"[閘門/帳本] 阻擋紀錄未寫入(%s):%s —— 判定與結束碼不受影響。\n" % (rel(path), type(e).__name__))
+            return rec
         _err("[閘門/帳本] 攔截無法記帳(%s):%s\n"
              "     **這次仍然擋** —— 記錄失敗不改判定,下面那條才是判定結果。\n"
              "     但這一次攔截沒有留下紀錄:R7 的誤擋率因此少一個樣本,\n"
              "     而 9/15 轉正要靠它。\n" % (rel(path), e))
+        return rec
+    if status is not None:
+        status.append(True)
     return rec
 
 
@@ -5175,7 +5187,9 @@ def extension_policy_only_commit(names):
 
 
 def check_extension_integrity(staged_names=None):
-    """R10。回傳 `{"hard_block", "violations", "report", "policy_source"}`(所有分支同一形狀)。
+    """R10。回傳 `{"hard_block", "violations", "report", "policy_source", "contract_failures"}`(所有分支同一形狀)。
+
+    `contract_failures`(票 175 F-05)是同一次判定記下的契約失敗,只給提交時的阻擋彙總用,不參與判定。
 
     順序(3g 契約,寫死):0 判定器載入失敗 ⇒ authority 硬擋;1 policy-only ⇒ policy_source="index";
     2 一次 `extension_report`;3 前置觀測失敗 ⇒ (a) 硬擋;4 policy-only ⇒ (e) staged policy 無效 / (f) 對現場
@@ -5196,14 +5210,17 @@ def check_extension_integrity(staged_names=None):
     except Exception as e:
         return {"hard_block": u"[R10/fail-closed] 146 判定器不在或無法載入：%s；commit 已擋下%s"
                               % (type(e).__name__, lane),
-                "violations": [], "report": None, "policy_source": policy_source}
+                "violations": [], "report": None, "policy_source": policy_source, "contract_failures": []}
+    contract_failures = []           # 票 175 F-05:同一次判定的契約失敗,只供本次提交的阻擋彙總使用
     try:
-        report = rl.extension_report(ROOT, _extension_claude_root(), policy_source=policy_source)
+        report = rl.extension_report(ROOT, _extension_claude_root(), policy_source=policy_source,
+                                     contract_failures=contract_failures)
     except Exception as e:
         return {"hard_block": u"[R10/fail-closed] 146 判定器執行失敗：%s；commit 已擋下%s"
                               % (type(e).__name__, lane),
-                "violations": [], "report": None, "policy_source": policy_source}
-    res = {"hard_block": None, "violations": [], "report": report, "policy_source": policy_source}
+                "violations": [], "report": None, "policy_source": policy_source, "contract_failures": []}
+    res = {"hard_block": None, "violations": [], "report": report, "policy_source": policy_source,
+           "contract_failures": contract_failures}
     if report.get("observation") != "ok":
         res["hard_block"] = u"[R10/fail-closed] %s：%s%s" % (report.get("observation"), report.get("reason"), lane)
         return res
@@ -5244,7 +5261,335 @@ def check_extension_integrity(staged_names=None):
         return res
     if report.get("state") == rl.EXT_VIOLATION:
         res["violations"] = [u"[R10] %s" % report.get("reason")]
+        return res
+    drift = _synced_drift_record(report, rl)
+    if drift is not None:
+        res["hard_block"] = drift
     return res
+
+
+# ── 票 175 第一刀:漂移帳(A-1 純時間戳放行的紀錄)────────────────────────────────────
+#
+# **只在提交時的閘門路徑寫入**(本函式只由 `check_extension_integrity` 呼叫,後者只由 pre-commit 呼叫)。
+# 共用判定器 `redlight.extension_report`、status、安裝工具、名冊證據工具一律唯讀、不建立這個檔。
+# 紀錄的整檔指紋就是判定時比對一致的那個值:判定器的走訪算一次整檔指紋,契約判定第二次讀檔時
+# 以同一份位元組算整檔指紋並要求相等(redlight `_check_skills_manifest`)。**manifest 被讀取兩次,
+# 以整檔指紋相等綁定;兩次讀取之間是否曾發生變動,無法由此證明。** 寫入或讀取失敗 ⇒ 擋。
+SYNCED_DRIFT_LEDGER = os.path.join(ROOT, ".dev", "synced-drift.jsonl")
+SYNCED_DRIFT_COMPARISON = u"正規化後結構相等"
+SYNCED_DRIFT_REVIEW = u"未審閱"
+SYNCED_DRIFT_KIND = "synced-drift"
+SYNCED_DRIFT_TIER = "A-1"
+_GIT_BLOB_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", re.ASCII)
+
+
+# ── 票 175 第一刀(丁):R10 阻擋紀錄(規格 B)───────────────────────────────────────────
+#
+# 提交時 R10 判定為擋 ⇒ 以既有的 `log_intercept` 在攔截帳本追加**恰好一筆**彙總紀錄。
+# 欄位只由判定器既有結果(名冊 + 同一次走訪)對應而來;不記原始內容、指紋全文、路徑、判定器的自由文字。
+# **紀錄不改變判定**:整理或寫入任何錯誤 ⇒ 判定與結束碼不變,只印「阻擋紀錄未寫入」。
+# 只在提交時的閘門路徑呼叫(`mode_pre_commit`);status、安裝工具、名冊證據工具不經過這裡。
+# 契約檔的失敗依同一次判定記下的邏輯路徑與代碼分類(F-05),不拆解顯示文字;邏輯路徑只用來分類,不寫進帳本。
+R10_BLOCK_MESSAGE = u"[R10] 阻擋彙總（提交時）"
+R10_EXT_CLASSES = ("md", "txt", "py", "js", "mjs", "html", "xsd", "json")
+_R10_TEXT_EXT = ("md", "txt")
+_R10_PROGRAM_EXT = ("py", "js", "mjs", "html")
+_R10_SKILL_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,63}", re.ASCII)
+_R10_MAX_NAMES = 20
+_R10_LOGGED = set()
+
+
+def _r10_ext_class(path):
+    leaf = path.rsplit("/", 1)[-1]
+    if "." not in leaf:
+        return "other"
+    ext = leaf.rsplit(".", 1)[-1].lower()
+    return ext if ext in R10_EXT_CLASSES else "other"
+
+
+# manifest 走到正規化才會產生的失敗類別(redlight `normalize_skills_manifest` 的代碼類別)。
+_R10_NORMALIZATION_CATEGORIES = frozenset(("contract_encoding", "contract_json", "contract_duplicate_key",
+                                           "contract_type", "contract_keys", "contract_format"))
+
+
+def _r10_contract_category(failure, skm, pin_key):
+    """一筆契約失敗 ⇒ 彙總類別。只看它自己的邏輯路徑與代碼;雙讀不一致維持歸在「正規化失敗」。"""
+    if failure["path"] != skm:
+        return "contract_mismatch"
+    if (failure["category"], failure["field"]) == ("contract_pin", pin_key):
+        return "manifest_normalized_mismatch"
+    if failure["category"] in _R10_NORMALIZATION_CATEGORIES or failure["field"] == "manifest_changed":
+        return "manifest_normalization_failed"
+    return "contract_mismatch"
+
+
+def _r10_block_summary(ext, rl):
+    """`check_extension_integrity` 的結果 ⇒ 阻擋紀錄的結構化欄位(規格 B2)。只讀,不拋例外以外的副作用。"""
+    report = ext.get("report") if isinstance(ext.get("report"), dict) else {}
+    cats = {}
+
+    def bump(key, n=1):
+        if n > 0:
+            cats[key] = cats.get(key, 0) + n
+    inv = report.get("inventory") if isinstance(report.get("inventory"), dict) else None
+    policy = inv.get("policy") if inv is not None and inv.get("state") == "ok" else None
+    version = policy.get("version") if isinstance(policy, dict) else None
+    known = (rl.EXT_INVENTORY_VERSION, rl.EXT_INVENTORY_VERSION_CONTRACT,
+             getattr(rl, "EXT_INVENTORY_VERSION_MANIFEST", None))
+    if type(version) is not int or version not in known:
+        version = "unknown"
+    synced = report.get("synced") if isinstance(report.get("synced"), dict) else None
+    synced_failed = synced is not None and synced.get("verified") is not True
+    inventory_invalid = inv is not None and inv.get("state") != "ok"
+    files = []
+    registered = set()
+    if inventory_invalid:
+        bump("inventory_invalid")
+    elif synced_failed and isinstance(policy, dict):
+        want = dict((e["path"], e) for e in policy.get("entries") or [])
+        surfaces = report.get("surfaces") if isinstance(report.get("surfaces"), dict) else {}
+        have = dict((p, s) for p, s in (surfaces.get("synced_files") or []))
+        registered = set(p.split("/")[2] for p in want if p.startswith("skills/%s/" % rl.EXT_BUCKET_TOKEN)
+                         and len(p.split("/")) >= 4)
+        sha_mismatch = 0
+        for p in sorted(set(want) | set(have)):
+            parts = p.split("/")
+            skill = parts[2] if p.startswith("skills/") and len(parts) >= 4 else None
+            if p not in want:
+                files.append(p)
+                bump("unknown_skill" if skill is not None and skill not in registered else "added_file")
+            elif p not in have:
+                files.append(p)
+                bump("missing_file")
+            elif "contract" in want[p]:
+                continue
+            elif have[p] is None or have[p] != want[p].get("sha256"):
+                files.append(p)
+                sha_mismatch += 1
+                cls = _r10_ext_class(p)
+                bump("text_mismatch" if cls in _R10_TEXT_EXT else
+                     "program_mismatch" if cls in _R10_PROGRAM_EXT else "other_file_mismatch")
+        # 票 175 F-05:依同一次判定記下的(邏輯路徑、類別、欄位代碼)分類。筆數對不上 ⇒ 不編造分類,視為紀錄失敗。
+        failures = list(ext.get("contract_failures") or [])
+        if len(failures) != max(0, int(synced.get("mismatch") or 0) - sha_mismatch):
+            raise ValueError("contract failures incomplete")
+        skm = rl.EXT_CONTRACT_PATHS.get(getattr(rl, "EXT_CONTRACT_SKM", None))
+        for failure in failures:
+            files.append(failure["path"])
+            bump(_r10_contract_category(failure, skm, getattr(rl, "SKM_PIN_KEY", None)))
+    if report.get("state") == rl.EXT_VIOLATION or (not synced_failed and not inventory_invalid):
+        bump("other")
+    names, unlisted = set(), 0
+    for p in files:
+        parts = p.split("/")
+        name = parts[2] if p.startswith("skills/") and len(parts) >= 4 else None
+        if name is not None and name in registered and _R10_SKILL_NAME.fullmatch(name):
+            names.add(name)
+        else:
+            unlisted += 1
+    exts = {}
+    for p in files:
+        cls = _r10_ext_class(p)
+        exts[cls] = exts.get(cls, 0) + 1
+    ordered = sorted(names)
+    return {"inventory_version": version, "categories": cats, "files_total": len(files),
+            "skill_names": ordered[:_R10_MAX_NAMES], "skill_names_total": len(ordered),
+            "unlisted": unlisted, "extensions": exts}
+
+
+R10_LEDGER_NOT_IGNORED_NOTE = u"[閘門/帳本] 阻擋紀錄未寫入（帳本未被忽略或無法確認）—— 判定與結束碼不受影響。\n"
+R10_CHECK_IGNORE_TIMEOUT = 10
+
+
+def _git_check_ignore(root, rel):
+    """`git check-ignore -q -- <rel>`(不帶 --no-index:已受追蹤的檔不算被忽略)。抽成函式是為了讓失敗可以被測試注入。"""
+    return subprocess.run(["git", "--no-optional-locks", "check-ignore", "-q", "--", rel], cwd=root,
+                          capture_output=True, timeout=R10_CHECK_IGNORE_TIMEOUT)
+
+
+def _r10_ledger_ignored(path):
+    """票 175 修正 A:實際要寫入的那個 repo(ROOT)中,這個完整預定路徑是否被忽略。
+
+    只有退出碼 0(被忽略)算數;1(未被忽略,含已受追蹤)、其他退出碼、逾時、無法執行、路徑不在 repo 內 ⇒ False。
+    只查詢,不建立任何檔案或資料夾。
+    """
+    try:
+        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        if rel == ".." or rel.startswith("../") or os.path.isabs(rel):
+            return False
+        return _git_check_ignore(ROOT, rel).returncode == 0
+    except Exception:
+        return False
+
+
+def _r10_log_block(ext):
+    """R10 在提交時判定為擋 ⇒ 攔截帳本恰好一筆。同一個 `ext` 只寫一次(防重複);任何錯誤都不改判定。
+
+    票 175 修正 A:**當月帳本的完整預定路徑在該 repo 受到忽略**才寫;否則(未被忽略、已受追蹤、查詢失敗、逾時)
+    一律不寫、不建立帳本檔或其上層資料夾,只印註明。下游 `.dev/` 未被忽略時,被擋的提交不會留下未追蹤檔。
+    """
+    key = id(ext)
+    if key in _R10_LOGGED:
+        return
+    _R10_LOGGED.add(key)
+    try:
+        now = datetime.datetime.now(datetime.timezone.utc)
+        if not _r10_ledger_ignored(intercept_path(now.strftime("%Y-%m"))):
+            _err(R10_LEDGER_NOT_IGNORED_NOTE)
+            return
+        fields = _r10_block_summary(ext, _redlight())
+        status = []
+        log_intercept(R10_BLOCK_MESSAGE, at_commit=True, now=now, fields=fields, status=status)
+    except Exception as e:
+        _err(u"[閘門/帳本] 阻擋紀錄未寫入(%s)—— 判定與結束碼不受影響。\n" % type(e).__name__)
+
+
+def _git_ls_files(root, rel):
+    """`git ls-files -- <rel>`:有輸出 ⇒ 已受追蹤。抽成函式是為了讓失敗可以被測試注入。"""
+    return subprocess.run(["git", "--no-optional-locks", "ls-files", "--", rel], cwd=root,
+                          capture_output=True, timeout=R10_CHECK_IGNORE_TIMEOUT)
+
+
+def _drift_ledger_unprotected():
+    """漂移帳的完整路徑在本 repo 是否**未受追蹤且受到忽略**。符合 ⇒ None;否則 `(代碼, 原因)`。
+
+    只查詢,不讀帳本、不建立任何檔案或資料夾。逾時、無法執行、非預期的結束碼 ⇒ 無法確認(呼叫端擋)。
+    """
+    unverifiable = ("ledger_unverifiable", u"無法確認是否未受 Git 追蹤且受到忽略。"
+                                           u"請先排除 git 查詢失敗或逾時的原因，再重試")
+    try:
+        lane = os.path.relpath(SYNCED_DRIFT_LEDGER, ROOT).replace("\\", "/")
+        listed = _git_ls_files(ROOT, lane)
+        if listed.returncode != 0:
+            return unverifiable
+        if listed.stdout.strip():
+            return "ledger_tracked", (u"已受 Git 追蹤。請保留本機的帳本檔案；由使用者確認後自行處理它的 Git 追蹤狀態，"
+                                      u"之後再確認這個路徑受到忽略。只加入忽略樣式不能解決")
+        ignored = _git_check_ignore(ROOT, lane).returncode
+    except Exception:
+        return unverifiable
+    if ignored == 0:
+        return None
+    if ignored == 1:
+        return "ledger_not_ignored", (u"未被忽略。請在 .gitignore 加入 /.dev/synced-drift.jsonl，"
+                                      u"並檢查是否有否定樣式（以 ! 開頭）蓋過它")
+    return unverifiable
+
+
+def _drift_ledger_read_bytes(path):
+    """漂移帳整檔位元組。抽成函式是為了讓「讀取失敗」可以被測試注入。"""
+    with io.open(path, "rb") as fh:
+        return fh.read()
+
+
+def _drift_ledger_last(raw, rl, target):
+    """驗證**整份**漂移帳的位元組 ⇒ 最後一筆紀錄(空檔 ⇒ None);任何一行不符 ⇒ ValueError。不讀檔、不改檔。
+
+    相容基準是 `_synced_drift_record` 實際寫出的紀錄。非空檔必須以 LF 或 CRLF 結尾;每一實體行都是 UTF-8 的
+    JSON 物件,沒有空白行、重複鍵、非標準數值,必要欄位齊全且型別正確。未知的額外欄位不視為損壞;
+    歷史紀錄的指紋與基準不必等於現行值。沒有任何欄位合法為 null:名冊狀態 ok 時 blob 必有值,版本是常數。
+    """
+    def pairs(items):
+        out = dict(items)
+        if len(out) != len(items):
+            raise ValueError("duplicate key")
+        return out
+
+    def reject(_name):
+        raise ValueError("non-standard number")
+
+    def text(value):
+        return isinstance(value, str) and bool(value)
+    fixed = {"kind": SYNCED_DRIFT_KIND, "rule": "R10", "tier": SYNCED_DRIFT_TIER, "path": target,
+             "comparison": SYNCED_DRIFT_COMPARISON, "review": SYNCED_DRIFT_REVIEW}
+    if not raw:
+        return None
+    rows = raw.split(b"\n")
+    if rows.pop() != b"":
+        raise ValueError("no final newline")
+    last = None
+    for row in rows:
+        last = json.loads(row.decode("utf-8"), object_pairs_hook=pairs, parse_constant=reject)
+        if not isinstance(last, dict):
+            raise ValueError("not an object")
+        baseline = last.get("baseline")
+        blob = baseline.get("inventory_blob") if isinstance(baseline, dict) else None
+        if not (all(last.get(key) == value for key, value in fixed.items())
+                and text(last.get("ts")) and text(last.get("read_note"))
+                and rl._is_sha256_hex(last.get("sha256")) and rl._is_sha256_hex(last.get(rl.SKM_PIN_KEY))
+                and type(last.get("normalization_version")) is int
+                and isinstance(baseline, dict) and baseline.get("contract") == rl.EXT_CONTRACT_SKM
+                and rl._is_sha256_hex(baseline.get(rl.SKM_PIN_KEY))
+                and isinstance(blob, str) and _GIT_BLOB_ID.fullmatch(blob)):
+            raise ValueError("field missing or malformed")
+    return last
+
+
+def _synced_drift_record(report, rl, now=None):
+    """名冊 version 6 且本次放行 ⇒ 追加(或去重略過)一筆漂移紀錄;回傳 None 或硬擋訊息。
+
+    「哪一筆靠正規化放行」由名冊(HEAD 的 v6 基準那一筆)與同一次 `extension_report` 的走訪資料推得,
+    不新增 synced 報告的鍵。去重:最後一筆的同一目標、同一基準、整檔指紋相同 ⇒ 不追加。
+    漂移帳已存在但讀不到 ⇒ `read_failed`;任何一行損壞 ⇒ `corrupt`;兩者都不修復、不覆寫、不略過。
+    路徑存在但不是一般檔(目錄、連結等)⇒ 不寫、`write_failed`。
+    """
+    inv = report.get("inventory")
+    policy = inv.get("policy") if isinstance(inv, dict) and inv.get("state") == "ok" else None
+    v6 = getattr(rl, "EXT_INVENTORY_VERSION_MANIFEST", None)
+    if not isinstance(policy, dict) or v6 is None or policy.get("version") != v6:
+        return None
+    target = rl.EXT_CONTRACT_PATHS[rl.EXT_CONTRACT_SKM]
+    lane = rel(SYNCED_DRIFT_LEDGER)
+
+    def block(code, what):
+        return u"[R10/fail-closed] drift_ledger/%s：漂移帳（%s）%s；commit 已擋下" % (code, lane, what)
+    base = [e for e in policy.get("entries") or [] if isinstance(e, dict) and e.get("path") == target
+            and isinstance(e.get("contract"), dict)]
+    if len(base) != 1:
+        return block("baseline_missing", u"找不到 version 6 的 manifest 基準")
+    pin = (base[0]["contract"].get("pins") or {}).get(rl.SKM_PIN_KEY)
+    surfaces = report.get("surfaces") if isinstance(report.get("surfaces"), dict) else {}
+    whole = dict((p, s) for p, s in (surfaces.get("synced_files") or [])).get(target)
+    if not rl._is_sha256_hex(whole) or not rl._is_sha256_hex(pin):
+        return block("manifest_sha_missing", u"取不到判定時比對一致的整檔指紋")
+    baseline = {"contract": rl.EXT_CONTRACT_SKM, rl.SKM_PIN_KEY: pin, "inventory_blob": inv.get("blob")}
+    # 帳本未受保護 ⇒ 一律擋。必須在讀帳本之前:去重後不需要寫入,也不得略過這項確認。
+    unprotected = _drift_ledger_unprotected()
+    if unprotected is not None:
+        return block(unprotected[0], u"%s（帳本路徑：/%s）"
+                     % (unprotected[1], lane))
+    last = None
+    try:
+        st = os.lstat(SYNCED_DRIFT_LEDGER)
+    except FileNotFoundError:
+        st = None
+    except OSError:
+        return block("read_failed", u"無法取得狀態")
+    if st is not None:
+        if not stat.S_ISREG(st.st_mode):
+            return block("write_failed", u"不是一般檔，未寫入")
+        try:
+            raw = _drift_ledger_read_bytes(SYNCED_DRIFT_LEDGER)
+        except Exception:
+            return block("read_failed", u"無法讀取")
+        try:
+            last = _drift_ledger_last(raw, rl, target)
+        except Exception:
+            return block("corrupt", u"格式損壞（整份驗證未通過）")
+    if last is not None and last.get("path") == target and last.get("baseline") == baseline \
+            and last.get("sha256") == whole:
+        return None
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    rec = {"ts": now.isoformat(), "kind": SYNCED_DRIFT_KIND, "rule": "R10", "tier": SYNCED_DRIFT_TIER, "path": target,
+           "comparison": SYNCED_DRIFT_COMPARISON, "review": SYNCED_DRIFT_REVIEW,
+           "sha256": whole, rl.SKM_PIN_KEY: pin,
+           "normalization_version": getattr(rl, "SKM_NORMALIZATION_VERSION", None), "baseline": baseline,
+           "read_note": u"manifest 讀取兩次，以整檔指紋相等綁定；兩次讀取之間是否曾變動無法由此證明"}
+    try:
+        _append_jsonl(SYNCED_DRIFT_LEDGER, rec)
+    except Exception:
+        return block("write_failed", u"無法寫入")
+    return None
 
 
 def incomplete_check_note(incomplete):
@@ -5287,10 +5632,15 @@ def mode_pre_commit():
     try:
         staged_all = _staged_names_all()
     except Exception as e:
+        # 票 175 F-04:沒有判定結果可彙總(report 為 None)⇒ 固定內容:版本 unknown、other 計 1、其餘為 0 或空。
+        # files_total 為 0 的意思是「可辨識的受影響檔案為零」,實際數量未知。不讀名冊,不重新取得 staged 清單。
+        _r10_log_block({"hard_block": "staged_unavailable", "violations": [], "report": None,
+                        "policy_source": None, "contract_failures": []})
         _err("[六站閘門] 無法取得 staged 檔案(含刪除)—— [R10/fail-closed] 判定不了 commit 的範圍:%s\n" % e)
         return 1
     ext = check_extension_integrity(staged_all)
     if ext["hard_block"]:
+        _r10_log_block(ext)           # 票 175 丁:R10 硬擋出口(與下面的違規出口共用同一個防重複寫入點)
         _err("\n[六站閘門/pre-commit] commit 已擋下:\n\n  %s\n" % ext["hard_block"])
         return 1
     if ext["policy_source"] == "index":
@@ -5336,6 +5686,8 @@ def mode_pre_commit():
                  % (len(violations), rel(SHADOW_LOG)))
             _err(incomplete_check_note(incomplete))
             return 0
+        if ext["violations"]:
+            _r10_log_block(ext)       # 票 175 丁:R10 一般違規出口(影子模式在上面已 return,不寫)
         _err("\n[六站閘門/pre-commit] commit 已擋下,%d 項違規:\n\n" % len(violations))
         for v in violations:
             _err("  %s\n" % tag_enforce(v))

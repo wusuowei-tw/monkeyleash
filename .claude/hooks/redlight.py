@@ -1121,6 +1121,15 @@ _EXT_CONTRACT_CAPS[EXT_CONTRACT_MJ2] = 4096
 EXT_CONTRACT_LCR2 = "synced-last-round-v2"
 EXT_CONTRACT_PATHS[EXT_CONTRACT_LCR2] = "plugins/%s/.last-complete-round" % EXT_BUCKET_TOKEN
 _EXT_CONTRACT_CAPS[EXT_CONTRACT_LCR2] = 1024
+# 票 175 第一刀(A-1):skills 根 `manifest.json` 的正規化基準契約。**只在名冊 version 6 合法**;
+# version 1、2 出現它一律 inventory_schema(v1:version;v2:contract.name)—— 舊版名冊不取得純時間戳放行。
+# version 6 必須恰有這一筆(缺 ⇒ inventory_schema/manifest_baseline)。pins 恰為 {"normalized_sha256": 64 小寫 hex}。
+EXT_INVENTORY_VERSION_MANIFEST = 6
+EXT_CONTRACT_SKM = "synced-skills-manifest-v1"
+EXT_CONTRACT_PATHS[EXT_CONTRACT_SKM] = "skills/%s/manifest.json" % EXT_BUCKET_TOKEN
+_EXT_CONTRACT_CAPS[EXT_CONTRACT_SKM] = 1024 * 1024
+_EXT_CONTRACT_V6_ONLY = frozenset((EXT_CONTRACT_SKM,))
+SKM_PIN_KEY = "normalized_sha256"
 _EXT_CONTRACT_ENTRY_KEYS = frozenset(("path", "contract", "note"))
 _REPARSE_POINT = 0x400
 # 平台替換點(T149-6 A6):production 取實際平台、模組載入時決定一次;只有測試替換。
@@ -1372,7 +1381,7 @@ def _extension_inventory_ok(doc):
     其餘(version 1 與任何其他版本號):`_extension_inventory_v1_ok`,語意與票 149 之前完全相同。
     """
     if isinstance(doc, dict) and type(doc.get("version")) is int \
-            and doc.get("version") == EXT_INVENTORY_VERSION_CONTRACT:
+            and doc.get("version") in (EXT_INVENTORY_VERSION_CONTRACT, EXT_INVENTORY_VERSION_MANIFEST):
         return extension_inventory_check(doc) is None
     return _extension_inventory_v1_ok(doc)
 
@@ -1457,6 +1466,8 @@ def _contract_pins_ok(name, pins):
         return _contract_mj2_pins_ok(pins)
     if name == EXT_CONTRACT_LCR2:
         return not pins
+    if name == EXT_CONTRACT_SKM:
+        return set(pins) == {SKM_PIN_KEY} and _is_sha256_hex(pins[SKM_PIN_KEY])
     return False
 
 
@@ -1483,7 +1494,8 @@ def _inventory_check(doc):
     if doc["schema"] != EXT_INVENTORY_SCHEMA:
         return bad("schema")
     version, entries = doc["version"], doc["entries"]
-    if type(version) is not int or version not in (EXT_INVENTORY_VERSION, EXT_INVENTORY_VERSION_CONTRACT):
+    if type(version) is not int or version not in (EXT_INVENTORY_VERSION, EXT_INVENTORY_VERSION_CONTRACT,
+                                                   EXT_INVENTORY_VERSION_MANIFEST):
         return bad("version")
     if not isinstance(entries, list):
         return bad("entries")
@@ -1515,10 +1527,17 @@ def _inventory_check(doc):
         name = contract["name"]
         if not isinstance(name, str) or name not in EXT_CONTRACT_PATHS:
             return bad("contract.name")
+        if name in _EXT_CONTRACT_V6_ONLY and version != EXT_INVENTORY_VERSION_MANIFEST:
+            return bad("contract.name")
         if path != EXT_CONTRACT_PATHS[name]:
             return bad("contract.path")
         if not _contract_pins_ok(name, contract["pins"]):
             return bad("contract.pins")
+    if version == EXT_INVENTORY_VERSION_MANIFEST:
+        skm_path = EXT_CONTRACT_PATHS[EXT_CONTRACT_SKM]
+        base = [item for item in entries if item["path"] == skm_path]
+        if len(base) != 1 or "contract" not in base[0] or base[0]["contract"]["name"] != EXT_CONTRACT_SKM:
+            return bad("manifest_baseline")
     return None
 
 
@@ -1644,6 +1663,173 @@ def _contract_timestamp_ok(text):
     except ValueError:
         return False
     return True
+
+
+# ── 票 175 第一刀:skills 根 manifest.json 的正規化(規格 A2,定義版本 1)──────────────────
+#
+# **唯一實作**:閘門的比對(`_check_skills_manifest`)與候選指紋工具
+# (`.claude/portable/synced_manifest_candidate.py`)都呼叫 `normalize_skills_manifest`,不得各寫一份。
+# 2026-12-22 由 Jeff 對當次真實 manifest 執行限定結構探測,確認頂層 lastUpdated 為 13 位無號整數字面,
+# 技能 updatedAt 符合既有字串時間格式。**時間單位及未來版本的表示形式未證明。**
+# 形狀不符時的結果是正規化失敗(擋),不是放行。陳述用詞為「正規化後結構相等」,不是原始位元組相同。
+
+SKM_NORMALIZATION_VERSION = 1
+SKM_TIME_PLACEHOLDER = "<normalized-time>"
+SKM_SHAPE = {"skills": "skills", "top_time": "lastUpdated", "skill_time": "updatedAt",
+             "skill_strings": ("name", "source")}
+# 頂層 lastUpdated 的原始數值字面:恰 13 個 ASCII 數字,不含正負號、小數點、指數。只比對字面,
+# 不轉成數值、不換算時間、不推定單位、不檢查範圍。
+_SKM_TOP_TIME = re.compile(r"[0-9]{13}")
+_SKM_TIME = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?"
+                       r"(Z|[+-](\d{2}):(\d{2}))", re.ASCII)
+
+
+class _JsonNumber(object):
+    """JSON 數值的**原始字面文字**(A2 第 3 點:不轉成浮點數或整數;序列化時原樣輸出)。刻意不繼承 str。"""
+    __slots__ = ("text",)
+
+    def __init__(self, text):
+        self.text = text
+
+
+def _skm_time_ok(value):
+    """A2 時間格式:`YYYY-MM-DDThh:mm:ss`,可接 `.` 與 1～9 位小數,結尾 `Z` 或 `±hh:mm`;各欄須為有效值。"""
+    m = _SKM_TIME.fullmatch(value)
+    if m is None:
+        return False
+    try:
+        datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                 int(m.group(4)), int(m.group(5)), int(m.group(6)))
+    except ValueError:
+        return False
+    if m.group(8) != "Z" and not (int(m.group(9)) <= 23 and int(m.group(10)) <= 59):
+        return False
+    return True
+
+
+def _skm_is_str(value):
+    return isinstance(value, str)
+
+
+def _skm_dup_location(node, where):
+    """第一個帶重複鍵的物件位置(文件順序);沒有 ⇒ None。位置寫法:`$`、`skills`、`skills[0]`、`skills[0].meta`。"""
+    if isinstance(node, dict):
+        if getattr(node, "duplicate", False):
+            return where
+        for key, value in node.items():
+            hit = _skm_dup_location(value, key if where == "$" else "%s.%s" % (where, key))
+            if hit is not None:
+                return hit
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            hit = _skm_dup_location(value, "%s[%d]" % (where, i))
+            if hit is not None:
+                return hit
+    return None
+
+
+def _skm_canon(node):
+    """A2 第 7 點:鍵依碼位排序、分隔符 `,` `:`、不加空白、非 ASCII 不跳脫、陣列順序與型別保留、數值原樣。"""
+    if isinstance(node, _JsonNumber):
+        return node.text
+    if node is True:
+        return "true"
+    if node is False:
+        return "false"
+    if node is None:
+        return "null"
+    if isinstance(node, str):
+        return json.dumps(node, ensure_ascii=False)
+    if isinstance(node, list):
+        return "[" + ",".join(_skm_canon(v) for v in node) + "]"
+    return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + _skm_canon(node[k])
+                          for k in sorted(node)) + "}"
+
+
+def normalize_skills_manifest(data):
+    """manifest 位元組 ⇒ `(結果, None)` 或 `(None, 代碼)`。代碼恰為 `{"category", "field"}`,不含任何值。
+
+    結果:`{"definition_version", "sha256"(整檔,含 BOM), "normalized_sha256", "doc"}`;`doc` 的數值是
+    `_JsonNumber`(原始字面),呼叫端不得把它當成數字或字串用。不拋例外、不讀檔、不寫檔。
+    """
+    c = _contract_code
+    try:
+        whole = hashlib.sha256(data).hexdigest()
+        body = data[3:] if data[:3] == b"\xef\xbb\xbf" else data
+        try:
+            text = body.decode("utf-8")
+        except UnicodeDecodeError:
+            return None, c("contract_encoding", "utf8")
+        try:
+            doc = json.loads(text, object_pairs_hook=_contract_object, parse_constant=_contract_reject_constant,
+                             parse_int=_JsonNumber, parse_float=_JsonNumber)
+        except ValueError:
+            return None, c("contract_json", "parse")
+        dup = _skm_dup_location(doc, "$")
+        if dup is not None:
+            return None, c("contract_duplicate_key", dup)
+        if not isinstance(doc, dict):
+            return None, c("contract_type", "$")
+        top_time, skills_key = SKM_SHAPE["top_time"], SKM_SHAPE["skills"]
+        skill_time = SKM_SHAPE["skill_time"]
+        if top_time not in doc:
+            return None, c("contract_keys", top_time)
+        if not isinstance(doc[top_time], _JsonNumber):
+            return None, c("contract_type", top_time)
+        if _SKM_TOP_TIME.fullmatch(doc[top_time].text) is None:
+            return None, c("contract_format", top_time)
+        if skills_key not in doc:
+            return None, c("contract_keys", skills_key)
+        skills = doc[skills_key]
+        if not isinstance(skills, list):
+            return None, c("contract_type", skills_key)
+        for i, skill in enumerate(skills):
+            where = "%s[%d]" % (skills_key, i)
+            if not isinstance(skill, dict):
+                return None, c("contract_type", where)
+            for key in (skill_time,) + tuple(SKM_SHAPE["skill_strings"]):
+                field = "%s.%s" % (where, key)
+                if key not in skill:
+                    return None, c("contract_keys", field)
+                if not _skm_is_str(skill[key]):
+                    return None, c("contract_type", field)
+                if key == skill_time and not _skm_time_ok(skill[key]):
+                    return None, c("contract_format", field)
+        masked = dict(doc)
+        masked[top_time] = SKM_TIME_PLACEHOLDER
+        masked[skills_key] = [dict(skill, **{skill_time: SKM_TIME_PLACEHOLDER}) for skill in skills]
+        try:
+            canon = _skm_canon(masked).encode("utf-8")
+        except UnicodeEncodeError:
+            return None, c("contract_encoding", "utf8")
+        return {"definition_version": SKM_NORMALIZATION_VERSION, "sha256": whole,
+                "normalized_sha256": hashlib.sha256(canon).hexdigest(), "doc": doc}, None
+    except Exception:
+        return None, c("contract_json", "parse")
+
+
+_SKM_NO_EXPECTED = object()
+
+
+def _check_skills_manifest(data, pins, expected_sha256=_SKM_NO_EXPECTED):
+    """`skills/<bucket>/manifest.json`(票 175 A-1)。核准基準只從 pins 讀。
+
+    `expected_sha256`(設計 (i),M1 限定例外,只適用本檔):判定器的走訪已讀過這個檔一次並算出整檔指紋,
+    這裡是**第二次讀取**。帶這個參數時,第二次讀到的**同一份位元組**同時用於整檔指紋與正規化判定,
+    整檔指紋必須等於走訪那一次的值;缺失、不同或無法確認 ⇒ `contract_read/manifest_changed`。
+    **manifest 被讀取兩次,以整檔指紋相等綁定;兩次讀取之間是否曾發生變動,無法由此證明。**
+    不帶這個參數的呼叫者(名冊證據工具、安裝工具)不做這一項比對,其餘判定相同。
+    """
+    c = _contract_code
+    if expected_sha256 is not _SKM_NO_EXPECTED:
+        if not _is_sha256_hex(expected_sha256) or hashlib.sha256(data).hexdigest() != expected_sha256:
+            return c("contract_read", "manifest_changed")
+    res, code = normalize_skills_manifest(data)
+    if code is not None:
+        return code
+    if res["normalized_sha256"] != pins[SKM_PIN_KEY]:
+        return c("contract_pin", SKM_PIN_KEY)
+    return None
 
 
 def _check_marketplaces(data, pins):
@@ -1869,7 +2055,7 @@ def _check_skills_last_round(data):
     return None
 
 
-def synced_contract_check(name, path, pins, lstat=None, fstat=None):
+def synced_contract_check(name, path, pins, lstat=None, fstat=None, expected_sha256=_SKM_NO_EXPECTED):
     """票 149 A1:對磁碟上的契約檔做 v3 讀檔程序與內容驗證。放行 ⇒ `None`;擋 ⇒ 恰好 `{"category", "field"}`。
 
     `name` ∈ {`synced-marketplaces-v1`, `synced-last-round-v1`, `synced-skills-last-round-v1`}(票 151);
@@ -1895,6 +2081,9 @@ def synced_contract_check(name, path, pins, lstat=None, fstat=None):
             return _check_marketplaces_v2(data, pins)
         if name == EXT_CONTRACT_LCR2:
             return _check_skills_last_round(data)
+        if name == EXT_CONTRACT_SKM:
+            # 票 175:`data` 是本次讀到的同一份位元組;整檔指紋比對與正規化判定都用它,不另外再讀。
+            return _check_skills_manifest(data, pins, expected_sha256)
         return _contract_code("inventory_schema", "contract.name")
     except OSError:
         return _contract_code("contract_read", "read_error")
@@ -2002,7 +2191,7 @@ def extension_inventory_facts(root, policy_source="head"):
     def ok_fn(doc):
         ok = _extension_inventory_ok(doc)
         if not ok and isinstance(doc, dict) and type(doc.get("version")) is int \
-                and doc.get("version") == EXT_INVENTORY_VERSION_CONTRACT:
+                and doc.get("version") in (EXT_INVENTORY_VERSION_CONTRACT, EXT_INVENTORY_VERSION_MANIFEST):
             seen["code"] = extension_inventory_check(doc)
         return ok
     out = _policy_facts(root, EXT_INVENTORY_FILE, ok_fn, policy_source)
@@ -2169,8 +2358,16 @@ def _synced_contract_real_path(claude_root, logical):
     return os.path.join(root, dirs[0], *parts[2:])
 
 
-def synced_verification(inventory_facts, surfaces, claude_root=None):
+def _note_contract_failure(collector, path, code):
+    """票 175 F-05:把一筆契約判定失敗(邏輯路徑、類別、欄位代碼)放進呼叫端給的 list。只供提交時的彙總使用。"""
+    collector.append({"path": path, "category": code["category"], "field": code["field"]})
+
+
+def synced_verification(inventory_facts, surfaces, claude_root=None, contract_failures=None):
     """synced 納管的結構化結果:恰好六鍵 `{"verified","reason","missing","extra","mismatch","structure_errors"}`。
+
+    `contract_failures`(選用,票 175 F-05):呼叫端的 list;在**同一次**判定裡記下每一筆契約失敗,不重讀、不重判。
+    缺少的契約檔不記(計在 missing)。收集出錯一律吞掉 —— 不改變判定、原因與回傳形狀,由呼叫端以筆數發現不一致。
 
     順序(v2 契約):inventory 為 None 或非 ok ⇒ 未納管(不讀 entries、不拋例外);synced 結構錯誤 ⇒ 不通過;
     否則以 entries 的 {path: sha256} 與 synced_files 比對 —— 額外 / 缺少 / 內容不符(含磁碟 sha 為 None)任一 > 0
@@ -2207,6 +2404,7 @@ def synced_verification(inventory_facts, surfaces, claude_root=None):
     out["mismatch"] = len([p for p in have if p in want and p not in contracts
                            and (have[p] is None or have[p] != want[p])])
     codes = []
+    failed_contracts = []
     for p in sorted(contracts):
         if p not in have:
             codes.append(_contract_code("contract_read", "missing"))
@@ -2216,10 +2414,20 @@ def synced_verification(inventory_facts, surfaces, claude_root=None):
             out["structure_errors"] = 1
             out["reason"] = u"synced 結構錯誤：契約檔實際路徑無法解析"
             return out
-        res = synced_contract_check(contracts[p]["name"], real, contracts[p]["pins"])
+        extra_kw = {}
+        if contracts[p]["name"] == EXT_CONTRACT_SKM:
+            # 票 175 設計 (i):把走訪時算得的整檔指紋帶進判定;讀不到(None)也照帶 ⇒ 判定端擋。
+            extra_kw["expected_sha256"] = have[p]
+        res = synced_contract_check(contracts[p]["name"], real, contracts[p]["pins"], **extra_kw)
         if res is not None:
             out["mismatch"] += 1
             codes.append(res)
+            failed_contracts.append(p)
+            if contract_failures is not None:
+                try:
+                    _note_contract_failure(contract_failures, p, res)
+                except Exception:
+                    pass
     if out["extra"] or out["missing"] or out["mismatch"]:
         out["reason"] = u"額外 %d / 缺少 %d / 內容不符 %d" % (out["extra"], out["missing"], out["mismatch"])
         texts = []
@@ -2229,6 +2437,12 @@ def synced_verification(inventory_facts, surfaces, claude_root=None):
                 texts.append(t)
         if texts:
             out["reason"] += u"；" + u"、".join(texts)
+        if inventory_facts["policy"].get("version") == EXT_INVENTORY_VERSION_MANIFEST:
+            # 票 175 阻擋優先:列出所有被擋項目(只在 version 6;version 1、2 的 reason 與之前完全相同)。
+            blocked = sorted(set([p for p in have if p not in want] + [p for p in want if p not in have]
+                                 + [p for p in have if p in want and p not in contracts
+                                    and (have[p] is None or have[p] != want[p])] + failed_contracts))
+            out["reason"] += u"；被擋項目：" + u"、".join(blocked)
         return out
     out["verified"] = True
     return out
@@ -2302,8 +2516,11 @@ def extension_status_lines(facts, surfaces):
     return _extension_render_lines(state, category, reason, facts)
 
 
-def extension_report(repo_root, claude_root=None, walk=None, lstat=None, read_bytes=None, policy_source="head"):
+def extension_report(repo_root, claude_root=None, walk=None, lstat=None, read_bytes=None, policy_source="head",
+                     contract_failures=None):
     """146 的單一判定入口(十四鍵)。gate 的 pre-commit 與 status 都消費這一份。
+
+    `contract_failures`(選用):原樣交給 `synced_verification`;不進報告,不帶 ⇒ 行為與之前完全相同。
 
     claude_root 為 None ⇒ `expanduser("~")/.claude`(fallback);給值 ⇒ 該值(param),不 fallback(補鎖 3)。
     前置觀測失敗(不存在 / 不是目錄 / lstat 失敗 / `~` 沒展開)⇒ observation="claude_root_invalid",
@@ -2356,7 +2573,7 @@ def extension_report(repo_root, claude_root=None, walk=None, lstat=None, read_by
         os.path.join(claude_root, "skills"),
         os.path.join(claude_root, "commands"),
         walk=walk, lstat=lstat, read_bytes=read_bytes)
-    synced = synced_verification(inventory, surfaces, claude_root=claude_root)
+    synced = synced_verification(inventory, surfaces, claude_root=claude_root, contract_failures=contract_failures)
     state, category, reason = _extension_first_reason(facts, surfaces, inventory, synced)
     report.update({"facts": facts, "surfaces": surfaces, "state": state, "category": category,
                    "reason": reason, "lines": _extension_render_lines(state, category, reason, facts),
